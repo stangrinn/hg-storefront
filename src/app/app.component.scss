@@ -455,8 +455,7 @@ hgart-layout-footer footer .footer-grid>div+div+div {
 }
 
 // Universal footer shared by all page types (Figma node 641:8616, breakpoints 420/768/1024/1600/1920).
-// 1600 and 1920 only differ by the QR size and nav gap (see the 1366px query below), so they share
-// this base; 1024-1365 is the only tier with a genuinely different two-row layout.
+// 1600 and 1920 share the single-row layout; narrower desktop widths use the two-row layout.
 .site-footer {
     display: flex;
     flex-direction: column;
@@ -611,10 +610,8 @@ hgart-layout-footer footer .footer-grid>div+div+div {
     color: var(--hg-text-muted);
 }
 
-// 1024-1365: the two-row tablet/small-desktop composition (Figma "1024" variant). The project has no
-// exported Figma frame between 1024 and 1600, so 1366 (a common laptop breakpoint) was picked as a
-// reasonable midpoint for when the single-row 1600/1920 layout takes over instead.
-@media (min-width: 1024px) and (max-width: 1365px) {
+// 1024-1599: the two-row tablet/small-desktop composition (Figma "1024" variant).
+@media (min-width: 1024px) and (max-width: 1599px) {
     .site-footer { padding: 56px 32px 40px; gap: 40px; }
 
     .site-footer__top {
@@ -640,8 +637,8 @@ hgart-layout-footer footer .footer-grid>div+div+div {
     .site-footer__nav { gap: 28px; }
 }
 
-// 1366-1919: same single-row layout as 1920, but with the Figma "1600" variant's tighter QR/nav sizing.
-@media (min-width: 1366px) and (max-width: 1919px) {
+// 1600-1919: single-row layout with the Figma "1600" variant's tighter QR/nav sizing.
+@media (min-width: 1600px) and (max-width: 1919px) {
     .site-footer__app-qr img { width: 88px; height: 88px; }
     .site-footer__nav { gap: 28px; }
 }

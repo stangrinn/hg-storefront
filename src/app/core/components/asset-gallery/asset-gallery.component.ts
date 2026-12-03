@@ -143,7 +143,7 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     /**
      * Preloads video for faster playback on hover.
      * Uses intelligent loading strategy:
-     * - Loads metadata first (lightweight)
+     * - Metadata loads automatically from the template's `preload="metadata"` attribute
      * - Full video loads on first interaction or after a delay
      */
     private preloadVideo(): void {
@@ -152,10 +152,11 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
         }
 
         const video = this.videoPlayer.nativeElement;
-        
-        // Start with metadata only (fast)
-        video.preload = 'metadata';
-        video.load();
+
+        // The template already sets `preload="metadata"` on the <video>, which makes the browser
+        // start fetching metadata as soon as the element (with its `src`) is attached to the DOM.
+        // Calling `video.load()` here again — with the same `src`/`preload` — would only abort that
+        // in-flight request and restart it from scratch, doubling the network transfer for nothing.
 
         // Preload full video after component is visible and user is likely to interact
         if ('IntersectionObserver' in window) {
