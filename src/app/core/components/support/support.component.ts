@@ -16,51 +16,74 @@ export class SupportComponent {
 
     readonly items: FaqItem[] = [
         {
-            question: 'How are artworks shipped?',
+            question: 'How do I buy an artwork?',
             answer: [
-                'Can I use AR with prints of the artwork?',
-                'Yes, AR works with prints, but only if they are framed correctly. You must use a paspartu (mat border) around the artwork and ensure the original dimensions are maintained. If the artwork is cut or altered by the frame, AR recognition will fail.',
-                'What happens if my artwork is framed differently than recommended?',
-                'Will Android be supported in the future?',
-                'Can I view multiple artworks with one app?',
-                'Do lighting conditions affect AR performance?',
+                'Tap Register your interest on the artwork you love and choose the size. Helena will reply personally within 48 hours with the price, availability and delivery time. No payment is taken on the site.',
             ],
         },
         {
-            question: 'Do you ship internationally?',
-            answer: ['Yes. Duties and local taxes are calculated for your destination at checkout.'],
+            question: 'How does the artwork come alive?',
+            answer: [
+                'Download the free HG Art app, open it and point your phone camera at the artwork. In a second the painting starts to move and tell its story, with sound. After the first scan, a shortcut stays on your phone so you can bring it to life again in one tap.',
+            ],
         },
         {
-            question: 'What is your return policy?',
-            answer: ['Unframed editions may be returned within 14 days in their original condition and packaging.'],
+            question: 'Do I need an app?',
+            answer: ['Yes — the free HG Art app for iPhone (iOS 14 or later). The Android version is coming soon.'],
         },
         {
-            question: 'How does the AR experience work?',
-            answer: ['Open the HG Art experience on a compatible phone and point the camera at your artwork.'],
+            question: 'Will the app work with a copy or a photo?',
+            answer: ['No. Every HG Art edition carries its own NFC tag, so the app recognises your original piece. Photos or copies found online will not unlock its story.'],
         },
         {
-            question: 'Do I need an app for AR?',
-            answer: ['No specialist equipment is required; a current iOS or Android device is enough.'],
+            question: 'What is it printed on?',
+            answer: [
+                'Gallery-quality archival giclée. Between Skins is printed on 325gsm 100% cotton Baryta paper; all other collections on 390gsm matte canvas. Pigment inks are rated to last over 100 years.',
+            ],
+        },
+        {
+            question: 'What sizes are available?',
+            answer: [
+                'Each artwork comes in three sizes, shown on its page: 40 × 50, 60 × 75 and 80 × 100 cm, or 36 × 64, 54 × 96 and 72 × 128 cm for tall works.',
+            ],
+        },
+        {
+            question: 'Does it come framed?',
+            answer: [
+                'Every artwork arrives ready to hang: canvases are stretched on a wooden frame, paper works are framed. This keeps the surface perfectly flat, so the artwork comes alive correctly in the app.',
+            ],
+        },
+        {
+            question: 'Is it a limited edition?',
+            answer: [
+                'Yes. Each artwork is limited to 9 numbered pieces — 3 in each size. Once they are gone, it is never reprinted.',
+            ],
         },
         {
             question: 'How is authenticity guaranteed?',
-            answer: ['Every limited edition includes a numbered, artist-signed certificate of authenticity.'],
+            answer: ['Every artwork comes with a numbered certificate of authenticity, signed by Helena.'],
         },
         {
-            question: 'What print quality can I expect?',
-            answer: ['We use archival pigment inks and museum-grade cotton paper rated for exceptional longevity.'],
+            question: 'Do you ship internationally?',
+            answer: [
+                'Yes, from Cyprus to most countries. We cannot ship to countries under EU sanctions. Delivery cost and time are confirmed when Helena replies to your request; import duties and local taxes, if any, are paid by the buyer.',
+            ],
         },
         {
-            question: 'Can I order a framed artwork?',
-            answer: ['Yes. Hand-finished black oak, natural oak and museum white frames are available.'],
+            question: 'How long does it take?',
+            answer: [
+                'Each piece is printed and finished especially for you, which takes up to 21 days. It is then packed in a reinforced box and shipped with tracking.',
+            ],
         },
         {
-            question: 'Will the AR layer change over time?',
-            answer: ['Your edition includes future refinements to its digital layer at no additional cost.'],
+            question: 'What is your return policy?',
+            answer: [
+                'Each artwork is made especially for you, so we cannot accept returns. If it arrives damaged, send us a photo within 7 days and we will replace it.',
+            ],
         },
         {
             question: 'How should I care for my artwork?',
-            answer: ['Display away from direct sunlight and humidity; dust the glazing with a soft dry cloth.'],
+            answer: ['Keep it out of direct sunlight and away from humidity. Dust gently with a soft dry cloth.'],
         },
     ];
 

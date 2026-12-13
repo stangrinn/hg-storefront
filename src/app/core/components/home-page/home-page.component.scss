@@ -731,6 +731,24 @@ h2,
     margin: 112px auto 0;
 }
 
+.faq__all {
+    display: block;
+    width: max-content;
+    margin: 40px auto 0;
+    color: var(--home-ink);
+    font: 700 12px/1.5 Orbitron, sans-serif;
+    letter-spacing: 2px;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        @include hg.focus-ring;
+    }
+}
+
 .faq-card {
     position: relative;
     min-height: 277px;

@@ -141,33 +141,28 @@ export class HomePageComponent implements OnInit {
     readonly faqs: HomeFaq[] = [
         {
             numeral: 'I',
-            question: 'How does AR recognition work?',
-            answer: 'Our advanced AR system uses computer vision to detect properly framed artworks with mat borders. The space around the artwork allows the system to identify and track the piece for a seamless augmented-reality experience.',
+            question: 'How do I buy an artwork?',
+            answer: 'Tap Register your interest on the artwork you love and choose the size. Helena will reply personally within 48 hours with the price, availability and delivery time. No payment is taken on the site.',
         },
         {
             numeral: 'II',
-            question: 'What devices are compatible?',
-            answer: 'HG ARt is designed for modern iPhone and iPad devices. A current operating system and a camera-enabled device provide the best experience.',
+            question: 'How does the artwork come alive?',
+            answer: 'Download the free HG Art app for iPhone (iOS 14 or later) and point your camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
         },
         {
             numeral: 'III',
-            question: 'Do I need special framing?',
-            answer: 'A clean frame and a visible border create the contrast used to detect the artwork and maintain accurate tracking throughout the experience.',
+            question: 'What is it printed on?',
+            answer: 'Gallery-quality archival giclée: Between Skins on 325gsm 100% cotton Baryta paper, all other collections on 390gsm matte canvas. Pigment inks are rated to last over 100 years.',
         },
         {
             numeral: 'IV',
-            question: 'Can I use my own artwork?',
-            answer: 'The experience is built around Helena’s AR-ready works. Each piece is prepared and tested so its digital layer aligns with the physical artwork.',
+            question: 'Is it a limited edition?',
+            answer: 'Yes. Each artwork is limited to 9 numbered pieces — 3 in each size — with a certificate signed by Helena.',
         },
         {
             numeral: 'V',
-            question: 'Is there a subscription fee?',
-            answer: 'No subscription is required to explore the collection. Availability and access details are shown with each artwork.',
-        },
-        {
-            numeral: 'VI',
-            question: 'How do I get support?',
-            answer: 'Visit the support page or contact us by email. We will help with installation, artwork recognition and access to the AR experience.',
+            question: 'Do you ship internationally?',
+            answer: 'Yes, from Cyprus to most countries, except those under EU sanctions. Every piece arrives ready to hang.',
         },
     ];
 
