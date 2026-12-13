@@ -53,7 +53,8 @@
                 </div>
 
                 <dl class="pd__specs" *ngIf="specRows.length">
-                    <div class="pd__spec" *ngFor="let row of specRows">
+                    <div class="pd__spec" *ngFor="let row of specRows; let i = index"
+                        [class.pd__spec--no-separator]="row.label === 'Technique' && specRows[i - 1]?.label === 'Dimensions'">
                         <dt class="pd__spec-label">{{ row.label }}</dt>
                         <dd class="pd__spec-value">{{ row.value }}</dd>
                     </div>
@@ -70,7 +71,7 @@
                     <p class="pd__note">Pricing is shared personally after you register interest. No payment is taken.</p>
                 </div>
 
-                <p class="pd__ar"><img class="pd__passport pd__icon" src="assets/icons/product/passport.svg" alt=""><span>AR EXPERIENCE INCLUDED · CERTIFICATE OF AUTHENTICITY</span></p>
+                <p class="pd__ar"><img class="pd__passport pd__icon" src="assets/icons/product/passport.svg" alt=""><span>Comes alive through your phone camera · Certificate of Authenticity</span></p>
             </div>
         </div>
     </section>

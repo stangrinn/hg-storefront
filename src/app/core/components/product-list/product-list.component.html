@@ -14,10 +14,10 @@
 
         <header class="collection__intro">
             <p class="collection__eyebrow">
-                HG ART · DIGITAL EDITIONS 01—{{ pad(totalResults$ | async) }}
+                EDITIONS 01—{{ pad(totalResults$ | async) }}
             </p>
             <img class="collection__ornament" src="assets/icons/collection/ornament.svg" alt="">
-            <h1 class="collection__title">{{ collection.name }}<span *ngIf="!collection.name.toLowerCase().endsWith('collection')">Collection</span></h1>
+            <h1 class="collection__title">{{ collection.name }}</h1>
             <div *ngIf="collection.description" class="collection__description" [innerHTML]="collection.description"></div>
             <img class="collection__divider" src="assets/icons/collection/divider.svg" alt="">
         </header>

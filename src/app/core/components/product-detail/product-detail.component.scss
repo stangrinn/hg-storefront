@@ -244,6 +244,11 @@
         }
     }
 
+    .pd__spec--no-separator {
+        border-top: 0;
+        padding-top: 0;
+    }
+
     .pd__spec-label {
         @include hg.type(caption);
         color: var(--pd-muted);
