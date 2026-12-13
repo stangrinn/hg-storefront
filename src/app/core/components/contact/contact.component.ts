@@ -22,11 +22,6 @@ interface TurnstileApi {
     remove(id: string): void;
 }
 
-interface PreorderFaq {
-    question: string;
-    answer: string;
-}
-
 @Component({
     selector: 'hgart-contact',
     templateUrl: './contact.component.html',
@@ -71,25 +66,9 @@ export class ContactComponent implements AfterViewInit, OnDestroy {
     readonly form = this.fb.nonNullable.group({
         name: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/.*\S.*/)]],
         email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-        subject: ['', Validators.maxLength(200)],
         message: ['', [Validators.required, Validators.maxLength(5000), Validators.pattern(/[\s\S]*\S[\s\S]*/)]],
         website: [''],
     });
-
-    readonly faq: PreorderFaq[] = [
-        {
-            question: 'What does preorder mean?',
-            answer: 'Preorder means you\'re registering interest in a piece before it is released. You\'re not making a final purchase yet - you\'re helping me understand demand so I can plan the first edition run.',
-        },
-        {
-            question: 'When will I receive my artwork?',
-            answer: 'Once the preorder window closes, I\'ll confirm availability, pricing, and timing with everyone who has expressed interest. If you decide to move forward, you\'ll receive your artwork after production is complete and the first editions are ready to ship.',
-        },
-        {
-            question: 'Is my preorder a commitment?',
-            answer: 'No. Preordering is a non-binding way to express interest. You\'ll receive updates as the collection moves forward, and you can decide whether to proceed with a purchase once details are confirmed.',
-        },
-    ];
 
     constructor(private fb: FormBuilder,
                 private location: Location,
@@ -242,7 +221,7 @@ export class ContactComponent implements AfterViewInit, OnDestroy {
         }
     }
 
-    fieldError(field: 'name' | 'email' | 'subject' | 'message'): string {
+    fieldError(field: 'name' | 'email' | 'message'): string {
         const control = this.form.controls[field];
 
         if (!control.touched) {

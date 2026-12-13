@@ -137,29 +137,29 @@
     }
 }
 
+.contact__subtitle {
+    max-width: 800px;
+    font: 300 16px/26px Montserrat, sans-serif;
+    color: var(--contact-muted);
+}
+
 .contact__content {
     width: 100%;
     max-width: 1920px;
     margin-inline: auto;
     display: flex;
-    gap: 100px;
+    flex-direction: column;
     align-items: flex-start;
+    gap: 40px;
     padding: 20px 120px 120px;
 }
 
 .contact__form {
     display: flex;
-    flex: none;
     flex-direction: column;
     gap: 36px;
-    width: 800px;
-    max-width: 50%;
-}
-
-.contact__lead {
-    max-width: 680px;
-    font: 300 16px/26px Montserrat, sans-serif;
-    color: var(--contact-muted);
+    width: 100%;
+    max-width: 800px;
 }
 
 .contact__fields {
@@ -219,71 +219,39 @@
 
 }
 
-.contact__aside {
+.contact__links {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 48px;
-    min-width: 0;
-}
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 800px;
+    font: 400 14px/1.6 Montserrat, sans-serif;
 
-.contact__section {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-
-    header {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    h2 {
-        font: 400 32px/1.2 'Cormorant Garamond', serif;
-        letter-spacing: 1.28px;
-        text-transform: uppercase;
-        color: var(--contact-title);
-    }
-
-    > p {
-        max-width: 680px;
-        font: 300 16px/26px Montserrat, sans-serif;
-        color: var(--contact-title);
-    }
-
-    > .contact__muted {
+    a,
+    span {
         color: var(--contact-muted);
     }
 }
 
-.contact__qa {
+.contact__note {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    max-width: 680px;
+    gap: 16px;
+    max-width: 800px;
 
-    h3 {
-        font: 700 20px/1.2 Montserrat, sans-serif;
-        color: var(--contact-title);
-    }
-
-    p {
+    > p:last-child {
         font: 300 16px/26px Montserrat, sans-serif;
-        color: var(--contact-muted);
+        color: var(--contact-text);
     }
 }
 
-.contact__media {
-    height: 320px;
-    padding: 6px;
-    background: var(--contact-bg);
-    box-shadow: 0 18px 30px var(--contact-shadow);
+.contact__faq-link {
+    color: var(--contact-text);
+    font: 700 12px/1.5 Orbitron, sans-serif;
+    letter-spacing: 2px;
+    text-decoration: none;
 
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 2px;
+    &:hover {
+        text-decoration: underline;
     }
 }
 
@@ -293,18 +261,7 @@
     }
 
     .contact__content {
-        flex-direction: column;
-        gap: 64px;
         padding: 20px 52px 80px;
-    }
-
-    .contact__form {
-        width: 100%;
-        max-width: none;
-    }
-
-    .contact__aside {
-        width: 100%;
     }
 }
 
@@ -324,9 +281,5 @@
 
     .contact__content {
         padding: 16px 20px 64px;
-    }
-
-    .contact__section h2 {
-        font-size: 26px;
     }
 }
