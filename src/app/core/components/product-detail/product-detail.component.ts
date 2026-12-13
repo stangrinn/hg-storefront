@@ -1,6 +1,6 @@
 
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, of, Subscription } from 'rxjs';
 import { catchError, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -54,7 +54,15 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     private reload = new BehaviorSubject<void>(undefined);
     
     selectedVariant: Variant;
+    variantOptionsOpen = false;
+    activeVariantIndex = 0;
+    private variantTypeahead = '';
+    private variantTypeaheadAt = 0;
     breadcrumbs: Collection['breadcrumbs'] | null = null;
+
+    @ViewChild('variantSelector') private variantSelector?: ElementRef<HTMLElement>;
+
+    @ViewChildren('variantOption') private variantOptions: QueryList<ElementRef<HTMLElement>>;
 
     /** The product's most relevant collection (see {@link getMostRelevantCollection}); its `name` is shown on the page. */
     activeCollection: Collection | null = null;
@@ -109,6 +117,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
                 this.pageState = 'loading';
                 this.product = undefined;
                 this.isInterestFormOpen = false;
+                this.variantOptionsOpen = false;
                 this.hasSubmittedInterest = false;
                 this.isSubmitting = false;
                 this.relatedProducts = [];
@@ -171,6 +180,113 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     retryLoad(): void {
         this.reload.next();
+    }
+
+    toggleVariantOptions(): void {
+        if (this.variantOptionsOpen) {
+            this.variantOptionsOpen = false;
+            return;
+        }
+
+        this.openVariantOptions();
+    }
+
+    private openVariantOptions(): void {
+        this.activeVariantIndex = Math.max(0, this.product?.variants.indexOf(this.selectedVariant) ?? 0);
+        this.variantTypeahead = '';
+        this.variantOptionsOpen = true;
+    }
+
+    selectVariant(variant: Variant): void {
+        this.selectedVariant = variant;
+        this.variantOptionsOpen = false;
+    }
+
+    onVariantKeydown(event: KeyboardEvent): void {
+        const variants = this.product?.variants;
+        if (!variants?.length) {
+            return;
+        }
+
+        if (event.key === 'Tab') {
+            this.variantOptionsOpen = false;
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            if (this.variantOptionsOpen) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.variantOptionsOpen = false;
+            }
+            return;
+        }
+
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (this.variantOptionsOpen) {
+                this.selectVariant(variants[this.activeVariantIndex]);
+            } else {
+                this.openVariantOptions();
+            }
+            return;
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            } else {
+                const delta = event.key === 'ArrowDown' ? 1 : -1;
+                this.activeVariantIndex = Math.max(0, Math.min(variants.length - 1, this.activeVariantIndex + delta));
+                this.scrollActiveVariantIntoView();
+            }
+            return;
+        }
+
+        if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            }
+            this.activeVariantIndex = event.key === 'Home' ? 0 : variants.length - 1;
+            this.scrollActiveVariantIntoView();
+            return;
+        }
+
+        if (event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            }
+            const now = Date.now();
+            this.variantTypeahead = (now - this.variantTypeaheadAt > 700 ? '' : this.variantTypeahead) + event.key.toLocaleLowerCase();
+            this.variantTypeaheadAt = now;
+            const index = variants.findIndex(variant => variant.name.toLocaleLowerCase().startsWith(this.variantTypeahead));
+            if (index !== -1) {
+                this.activeVariantIndex = index;
+                this.scrollActiveVariantIntoView();
+            }
+        }
+    }
+
+    private scrollActiveVariantIntoView(): void {
+        this.cDRef.detectChanges();
+        this.variantOptions.get(this.activeVariantIndex)?.nativeElement.scrollIntoView({ block: 'nearest' });
+    }
+
+    onVariantFocusOut(event: FocusEvent): void {
+        if (event.relatedTarget instanceof Node && !this.variantSelector?.nativeElement.contains(event.relatedTarget)) {
+            this.variantOptionsOpen = false;
+        }
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+        if (this.variantOptionsOpen && event.target instanceof Node && !this.variantSelector?.nativeElement.contains(event.target)) {
+            this.variantOptionsOpen = false;
+            this.cDRef.markForCheck();
+        }
     }
 
     /** Item stored in the guest favourites for the current artwork. */
@@ -399,6 +515,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     /** Opens the in-page interest form. */
     openInterestForm(): void {
+        this.variantOptionsOpen = false;
         this.isInterestFormOpen = true;
 
         if (isPlatformBrowser(this.platformId)) {

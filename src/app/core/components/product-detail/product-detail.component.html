@@ -27,11 +27,29 @@
                 <h1 class="pd__title">{{ product?.name ?? ' ' }}</h1>
                 <hr class="pd__rule"><span class="pd__mobile-rule" aria-hidden="true"><img src="assets/icons/product/rule.svg" alt=""></span>
 
-                <div class="variant-selector" *ngIf="product?.variants.length > 1">
-                    <label htmlFor="option" class="variant-selector__label">Select option</label>
-                    <select [(ngModel)]="selectedVariant" class="variant-selector__select">
-                        <option *ngFor="let variant of product?.variants" [ngValue]="variant">{{ variant.name }}</option>
-                    </select>
+                <div #variantSelector class="variant-selector" *ngIf="product?.variants.length > 1"
+                    (focusout)="onVariantFocusOut($event)">
+                    <span id="variant-label" class="variant-selector__label">Select size</span>
+                    <button type="button" class="variant-selector__select" role="combobox"
+                        aria-haspopup="listbox" aria-labelledby="variant-label variant-value"
+                        [attr.aria-expanded]="variantOptionsOpen"
+                        [attr.aria-controls]="variantOptionsOpen ? 'variant-options' : null"
+                        [attr.aria-activedescendant]="variantOptionsOpen ? 'variant-option-' + activeVariantIndex : null"
+                        (click)="toggleVariantOptions()" (keydown)="onVariantKeydown($event)">
+                        <span id="variant-value">{{ selectedVariant?.name }}</span>
+                        <span class="variant-selector__arrow" [class.variant-selector__arrow--open]="variantOptionsOpen" aria-hidden="true"></span>
+                    </button>
+                    <div *ngIf="variantOptionsOpen" id="variant-options" class="variant-selector__options"
+                        role="listbox" aria-labelledby="variant-label">
+                        <div #variantOption *ngFor="let variant of product?.variants; let i = index"
+                            class="variant-selector__option" role="option" [id]="'variant-option-' + i"
+                            [attr.aria-selected]="variant.id === selectedVariant?.id"
+                            [class.variant-selector__option--active]="i === activeVariantIndex"
+                            (mousedown)="$event.preventDefault()" (click)="selectVariant(variant)">
+                            <span>{{ variant.name }}</span>
+                            <span *ngIf="variant.id === selectedVariant?.id" aria-hidden="true">✓</span>
+                        </div>
+                    </div>
                 </div>
 
                 <dl class="pd__specs" *ngIf="specRows.length">
