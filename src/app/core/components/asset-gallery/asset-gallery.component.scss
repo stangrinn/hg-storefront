@@ -42,7 +42,7 @@
     img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
     }
 }
 
@@ -50,8 +50,7 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    // Artwork height never exceeds the viewport (4:5 art + 32px mount padding); the mount hugs the artwork.
-    max-width: calc((100vh - 220px) * 0.8 + 64px);
+    max-width: calc(max(0px, 100vh - 220px) * var(--ratio, 0.8) + 64px);
     margin: 0 auto;
     padding: 32px;
     background: var(--gallery-mount);
@@ -59,7 +58,7 @@
 
 .gallery__art {
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--ratio, 0.8);
     overflow: hidden;
     background: var(--gallery-art);
     box-shadow: 0 18px 30px rgb(0 0 0 / 72%);
@@ -69,7 +68,7 @@
         width: 100%;
         height: 100%;
         border-radius: 2px;
-        object-fit: cover;
+        object-fit: contain;
         cursor: pointer;
 
         // The viewer flies the painting out of this spot, so the original stays invisible meanwhile.
@@ -125,7 +124,7 @@
 
     // Video overlay styles
     .video-overlay {
-        @apply absolute inset-0 w-full h-full object-cover;
+        @apply absolute inset-0 w-full h-full object-contain;
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.6s ease-in-out, visibility 0s 0.6s;
@@ -206,7 +205,6 @@
         }
     }
 }
-// Mobile artwork presentation: the mount hugs a 260 x 347px frame.
 @media (max-width: 1440px) {
     .gallery-main-image .volume-button {
         height: 56px;
@@ -227,8 +225,7 @@
 }
 @media (max-width: 720px) {
     .gallery { gap: 16px; }
-    .gallery__mount { flex: none; width: 100%; max-width: 324px; padding: 32px; }
-    .gallery__art { aspect-ratio: 4 / 5; padding: 6px; }
+    .gallery__mount { flex: none; width: 100%; max-width: min(324px, calc(max(0px, 100vh - 220px) * var(--ratio, 0.8) + 64px)); padding: 32px; }
     .gallery__thumbs { width: 100%; flex-wrap: wrap; justify-content: center; }
     .gallery__thumb { width: 60px; height: 75px; flex: none; }
     .gallery__skeleton { inset: 32px; }

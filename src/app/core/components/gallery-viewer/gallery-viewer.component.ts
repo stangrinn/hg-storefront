@@ -134,7 +134,8 @@ export class GalleryViewerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     get ratio(): number {
-        return 4 / 5;
+        const { width, height } = this.current ?? {};
+        return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? width / height : 4 / 5;
     }
 
     get hasVideo(): boolean {

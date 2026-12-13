@@ -10,7 +10,7 @@
         </button>
     </div>
 
-    <div class="gallery__mount">
+    <div class="gallery__mount" [style.--ratio]="ratio">
         <div class="gallery__art gallery-main-image"
              [class.gallery-main-image--viewer-open]="viewerOpen"
              (mouseenter)="onMouseEnter()"

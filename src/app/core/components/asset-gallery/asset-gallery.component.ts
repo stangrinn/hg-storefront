@@ -38,6 +38,11 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
 
     selectedAsset?: AssetWithDimensions;
 
+    get ratio(): number {
+        const { width, height } = this.selectedAsset ?? {};
+        return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? width / height : 4 / 5;
+    }
+
     /** Fullscreen viewer state */
     viewerOpen = false;
     viewerIndex = 0;
