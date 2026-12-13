@@ -16,6 +16,12 @@ export const GET_PRODUCT_DETAIL = gql`
                 medium
                 year
                 shipping
+                assetVideoFull {
+                    source
+                }
+                assetVideoMobile {
+                    source
+                }
             }
             variants {
                 id

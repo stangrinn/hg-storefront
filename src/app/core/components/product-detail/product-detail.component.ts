@@ -146,7 +146,6 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
             }
 
             
-            // Extract video source from variant's featuredAsset if it's a video file
             this.videoSource = this.extractVideoSource(product);
 
             const collection = this.getMostRelevantCollection(product.collections, lastCollectionSlug);
@@ -360,25 +359,20 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         ).filter((row): row is SpecRow => !!row.value);
     }
 
-    /**
-     * Extracts video source URL from product's variant assets.
-     * Looks for video files in variant's featuredAsset.
-     * @param product - Product data
-     * @returns Video source URL or null
-     */
     private extractVideoSource(product: GetProductDetailQuery['product']): string | null {
-        if (!product?.variants?.length) {
+        if (!product || !isPlatformBrowser(this.platformId)) {
             return null;
         }
-        
-        // Check first variant's featuredAsset for video
-        const firstVariant = product.variants[0];
-        const source = firstVariant?.featuredAsset?.source;
-        
+
+        const mobile = this.document.defaultView?.matchMedia('(max-width: 1023px)').matches;
+        const source = (mobile ? product.customFields?.assetVideoMobile?.source : null)
+            || product.customFields?.assetVideoFull?.source
+            || product.variants[0]?.featuredAsset?.source;
+
         if (source && this.isVideoFile(source)) {
             return source;
         }
-        
+
         return null;
     }
 
