@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { gql } from 'apollo-angular';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 
-import { GetCollectionsQuery } from '../../../common/generated-types';
+import { GetCollectionsQuery, GetCollectionsQueryVariables, SortOrder } from '../../../common/generated-types';
+import { GET_COLLECTIONS } from '../../../common/graphql/documents.graphql';
 import { DataService } from '../../providers/data/data.service';
+import { arrayToTree } from '../collections-menu/array-to-tree';
 import { HERO_PROMPTS } from './hero-prompts';
 
 interface HomeMoment {
@@ -176,39 +177,16 @@ export class HomePageComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.primaryCollection$ = this.dataService.query<GetCollectionsQuery>(GET_COLLECTIONS, {
+        this.primaryCollection$ = this.dataService.query<GetCollectionsQuery, GetCollectionsQueryVariables>(GET_COLLECTIONS, {
             options: {
                 take: 50,
                 sort: {
-                    name: 'ASC',
+                    name: SortOrder.ASC,
                 },
             },
         }).pipe(
-            map(({ collections }) => collections.items.find(collection =>
-                collection.parent && collection.parent.id === '1' && collection.id !== '12'
-            )),
+            map(({ collections }) => arrayToTree(collections.items).children[0]),
             shareReplay(1)
         );
     }
 }
-
-const GET_COLLECTIONS = gql`
-    query GetCollections($options: CollectionListOptions) {
-        collections(options: $options) {
-            items {
-                id
-                name
-                slug
-                parent {
-                    id
-                    slug
-                    name
-                }
-                featuredAsset {
-                    id
-                    preview
-                }
-            }
-        }
-    }
-`;

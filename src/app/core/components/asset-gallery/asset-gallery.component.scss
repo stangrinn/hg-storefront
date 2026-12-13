@@ -30,7 +30,7 @@
 
 .gallery__thumb {
     width: 76px;
-    height: 100px;
+    height: 95px;
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--gallery-thumb-border);
@@ -50,8 +50,8 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    // Artwork height never exceeds the viewport (3:4 art + 32px mount padding); the mount hugs the artwork.
-    max-width: calc((100vh - 220px) * 0.75 + 64px);
+    // Artwork height never exceeds the viewport (4:5 art + 32px mount padding); the mount hugs the artwork.
+    max-width: calc((100vh - 220px) * 0.8 + 64px);
     margin: 0 auto;
     padding: 32px;
     background: var(--gallery-mount);
@@ -59,7 +59,7 @@
 
 .gallery__art {
     width: 100%;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--gallery-art);
     box-shadow: 0 18px 30px rgb(0 0 0 / 72%);
@@ -103,6 +103,26 @@
 .gallery-main-image {
     @apply relative w-full h-full;
 
+    .video-play-button {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 3;
+        opacity: 0;
+        pointer-events: none;
+        padding: 12px;
+        color: #fff;
+        font: 400 10px/1.2 var(--hg-font-ui);
+        text-transform: uppercase;
+        background: rgb(10 10 13 / 80%);
+        border: 1px solid #fff;
+
+        &:focus-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
     // Video overlay styles
     .video-overlay {
         @apply absolute inset-0 w-full h-full object-cover;
@@ -114,6 +134,18 @@
         // Keep video in DOM but hidden for caching
         &:not(.visible) {
             z-index: -1;
+        }
+
+        &--viewer-open .video-overlay.visible,
+        &--viewer-open hgart-video-end-card {
+            visibility: hidden;
+        }
+
+        @media (hover: none) {
+            .gallery-main-image .video-play-button {
+                opacity: 1;
+                pointer-events: auto;
+            }
         }
         &.visible {
             opacity: 1;
@@ -196,8 +228,8 @@
 @media (max-width: 720px) {
     .gallery { gap: 16px; }
     .gallery__mount { flex: none; width: 100%; max-width: 324px; padding: 32px; }
-    .gallery__art { aspect-ratio: 260 / 347; padding: 6px; }
+    .gallery__art { aspect-ratio: 4 / 5; padding: 6px; }
     .gallery__thumbs { width: 100%; flex-wrap: wrap; justify-content: center; }
-    .gallery__thumb { width: 60px; height: 80px; flex: none; }
+    .gallery__thumb { width: 60px; height: 75px; flex: none; }
     .gallery__skeleton { inset: 32px; }
 }

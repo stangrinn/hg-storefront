@@ -78,7 +78,7 @@
     height: 100%;
     max-width: calc(92vw - 34px);
     overflow: hidden;
-    aspect-ratio: var(--ratio, 0.75);
+    aspect-ratio: var(--ratio, 0.8);
     background: #090a0c;
 
     &--magnify { cursor: none; }
@@ -297,7 +297,7 @@
     left: 16px;
     z-index: 3;
     width: 72px;
-    aspect-ratio: var(--ratio, 0.75);
+    aspect-ratio: var(--ratio, 0.8);
     background-color: #090a0c;
     background-size: cover;
     border: 1px solid var(--hg-text-primary);

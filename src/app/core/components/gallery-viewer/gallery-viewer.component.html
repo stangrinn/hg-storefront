@@ -53,12 +53,17 @@
             <video *ngIf="hasVideo"
                    #video
                    class="viewer__video"
+                   hgartVideoTeaser
                    [src]="videoSource"
+                   [attr.poster]="current?.src"
                    [muted]="muted"
-                   autoplay
-                   loop
+                   [autoplay]="!videoEnded"
                    playsinline
-                   aria-hidden="true"></video>
+                   aria-hidden="true"
+                   (teaserComplete)="onVideoEnded()"
+                   (teaserDurationChange)="videoDurationChange.emit($event)"></video>
+            <hgart-video-end-card *ngIf="hasVideo && videoEnded" [duration]="videoDuration"
+                (replay)="replayVideo()"></hgart-video-end-card>
         </div>
     </div>
 
@@ -120,7 +125,7 @@
             <span class="viewer__sep" aria-hidden="true"></span>
         </ng-container>
         <button type="button"
-                *ngIf="hasVideo"
+                *ngIf="hasVideo && !videoEnded"
                 class="viewer__btn hg-glass"
                 [attr.aria-label]="muted ? 'Turn sound on' : 'Turn sound off'"
                 [attr.aria-pressed]="!muted"

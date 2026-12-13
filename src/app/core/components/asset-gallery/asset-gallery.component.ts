@@ -45,8 +45,13 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     /** Controls video visibility on hover */
     isVideoVisible = false;
 
+    videoEnded = false;
+    videoDuration: number | null = null;
+
     /** Track if video was loaded at least once for caching */
     private videoLoadedOnce = false;
+
+    private playAttempt = 0;
 
     /** Track muted state of video */
     isMuted = true;
@@ -61,6 +66,12 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        if (changes.videoSource && !changes.videoSource.firstChange) {
+            this.stopVideo();
+            this.videoEnded = false;
+            this.videoLoadedOnce = false;
+            this.videoDuration = null;
+        }
         // `favourite` is a fresh object on every parent check; it must not reset the chosen thumbnail.
         if (!changes.assets && !changes.selectedAssetId) {
             return;
@@ -81,13 +92,16 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     selectImage(assetId: string) {
+        const previousId = this.selectedAsset?.id;
         if (assetId !== null) {
             this.selectedAsset = this.assets?.find(a => a.id === assetId);
         } else {
             this.selectedAsset = this.assets?.[0];
         }
-        // Hide video when switching images
-        this.isVideoVisible = false;
+        if (previousId !== this.selectedAsset?.id) {
+            this.stopVideo();
+            this.videoEnded = false;
+        }
     }
 
     viewerItems: GalleryViewerItem[] = [];
@@ -100,7 +114,7 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
             return;
         }
         this.viewerIndex = Math.max(0, this.assets.findIndex(a => a.id === assetId));
-        this.onMouseLeave();
+        this.stopVideo();
         this.viewerOpen = true;
         this.cdr.markForCheck();
     }
@@ -193,43 +207,63 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
      * Shows and plays video on mouse enter (only for first image).
      */
     onMouseEnter(): void {
-        if (!this.hasVideoHover()) return;
+        if (!isPlatformBrowser(this.platformId) || !window.matchMedia('(hover: hover)').matches ||
+            !this.hasVideoHover() || this.videoEnded || this.viewerOpen) return;
 
-        if (this.videoPlayer?.nativeElement) {
-            const video = this.videoPlayer.nativeElement;
-            
-            // Force full preload on first interaction if not already loaded
-            if (!this.videoLoadedOnce) {
-                video.preload = 'auto';
-                video.load();
-                this.videoLoadedOnce = true;
-            }
+        this.playVideo();
+    }
 
-            this.isVideoVisible = true;
+    playVideo(): void {
+        if (!this.hasVideoHover() || !this.videoPlayer?.nativeElement) return;
 
-            // Use requestAnimationFrame for smoother transition
-            requestAnimationFrame(() => {
-                video.currentTime = 0;
-                video.muted = this.isMuted;
-                video.play().catch(() => { /* Silently fail */ });
-                this.cdr.markForCheck();
-            });
+        const video = this.videoPlayer.nativeElement;
+        const wasEnded = this.videoEnded;
+        const attempt = ++this.playAttempt;
+
+        if (!this.videoLoadedOnce) {
+            video.preload = 'auto';
+            video.load();
+            this.videoLoadedOnce = true;
         }
+
+        this.isVideoVisible = true;
+        this.videoEnded = false;
+        video.currentTime = 0;
+        video.muted = this.isMuted;
+        video.play().catch(error => {
+            if (attempt !== this.playAttempt) return;
+            this.isVideoVisible = false;
+            this.videoEnded = wasEnded;
+            console.error('Unable to play artwork video', error);
+            this.cdr.markForCheck();
+        });
+        this.cdr.markForCheck();
+    }
+
+    onVideoEnded(): void {
+        this.videoEnded = true;
+        this.cdr.markForCheck();
     }
 
     /**
      * Hides video and stops playback on mouse leave.
      */
     onMouseLeave(): void {
-        if (!this.videoSource) return;
-        
+        if (!isPlatformBrowser(this.platformId) || !window.matchMedia('(hover: hover)').matches || this.videoEnded) return;
+        this.stopVideo();
+    }
+
+    private stopVideo(): void {
+        this.playAttempt++;
         this.isVideoVisible = false;
         this.cdr.markForCheck();
+        this.videoPlayer?.nativeElement.pause();
+    }
 
-        if (this.videoPlayer?.nativeElement) {
-            const video = this.videoPlayer.nativeElement;
-            video.pause();
-        }
+    onViewerVideoEndedChange(ended: boolean): void {
+        this.videoEnded = ended;
+        this.isVideoVisible = false;
+        this.cdr.markForCheck();
     }
 
     /**

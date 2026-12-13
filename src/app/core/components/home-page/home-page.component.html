@@ -41,8 +41,9 @@
                     <p>FIVE characters. FIVE desires. ONE artist.</p>
                 </div>
                 <a
+                    *ngIf="primaryCollection$ | async as collection"
                     class="outline-button"
-                    [routerLink]="['/category', 'moon-women']"
+                    [routerLink]="['/category', collection.slug]"
                 >
                     Explore new collection <span aria-hidden="true">→</span>
                 </a>

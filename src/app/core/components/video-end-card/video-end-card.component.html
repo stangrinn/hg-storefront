@@ -1,0 +1,25 @@
+<div class="end-card" (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation()">
+    <div class="end-card__content">
+        <p class="end-card__eyebrow">Teaser · {{ teaserTime }} / {{ teaserTime }}</p>
+        <p class="end-card__title">The full story<br>lives in the app</p>
+        <div class="end-card__qr">
+            <img src="assets/icons/design-system/teaser-qr-placeholder.svg" alt="App download QR code placeholder">
+        </div>
+        <p class="end-card__description">Scan with your iPhone camera, open HG Art<br>and point it at the artwork.</p>
+        <span class="end-card__download" role="link" aria-disabled="true">or download HG Art from the App Store ↗</span>
+        <button type="button" class="end-card__replay" (click)="replay.emit()">
+            <img src="assets/icons/design-system/teaser-replay.svg" alt="">
+            Replay teaser
+        </button>
+    </div>
+    <div class="end-card__footer">
+        <div class="end-card__progress" role="progressbar" aria-label="Teaser progress within full video"
+             [attr.aria-valuenow]="duration ? progress : null" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="progress"></span>
+        </div>
+        <p class="end-card__locked">
+            <img src="assets/icons/design-system/teaser-lock.svg" alt="">
+            Full AR video<span *ngIf="fullTime"> · {{ fullTime }}</span> · in the app
+        </p>
+    </div>
+</div>

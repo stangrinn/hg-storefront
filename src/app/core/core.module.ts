@@ -14,6 +14,8 @@ import { AboutMeComponent } from './components/about-me/about-me.component';
 import { AccountLinkComponent } from './components/account-link/account-link.component';
 import { AssetGalleryComponent } from './components/asset-gallery/asset-gallery.component';
 import { GalleryViewerComponent } from './components/gallery-viewer/gallery-viewer.component';
+import { VideoEndCardComponent } from './components/video-end-card/video-end-card.component';
+import { VideoTeaserDirective } from './components/video-end-card/video-teaser.directive';
 import { FavouriteToggleComponent } from './components/favourite-toggle/favourite-toggle.component';
 import { InterestFormComponent } from './components/interest-form/interest-form.component';
 import { InterestPageComponent } from './components/interest-page/interest-page.component';
@@ -63,6 +65,8 @@ const CORE_COMPONENTS = [
     ProductSearchBarComponent,
     AssetGalleryComponent,
     GalleryViewerComponent,
+    VideoEndCardComponent,
+    VideoTeaserDirective,
     FavouriteToggleComponent,
     FavouritesDrawerComponent,
     SavedToggleComponent,

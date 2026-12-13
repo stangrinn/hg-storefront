@@ -45,12 +45,16 @@ export class GalleryViewerComponent implements OnInit, OnChanges, OnDestroy {
     @Input() technique?: string | null;
     @Input() size?: string | null;
     @Input() videoSource?: string | null;
+    @Input() videoEnded = false;
+    @Input() videoDuration: number | null = null;
     @Input() favourite: FavouriteItem | null = null;
     /** Returns the on-page rect of the painting, used for the fly-in / fly-back transition. */
     @Input() originRect: () => DOMRect | null = () => null;
 
     @Output() indexChange = new EventEmitter<number>();
     @Output() closed = new EventEmitter<void>();
+    @Output() videoEndedChange = new EventEmitter<boolean>();
+    @Output() videoDurationChange = new EventEmitter<number>();
 
     @ViewChild('piece', { static: true }) piece: ElementRef<HTMLElement>;
     @ViewChild('art', { static: true }) art: ElementRef<HTMLElement>;
@@ -130,8 +134,7 @@ export class GalleryViewerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     get ratio(): number {
-        const item = this.current;
-        return item?.width && item?.height ? item.width / item.height : 3 / 4;
+        return 4 / 5;
     }
 
     get hasVideo(): boolean {
@@ -259,6 +262,26 @@ export class GalleryViewerComponent implements OnInit, OnChanges, OnDestroy {
         if (this.video?.nativeElement) {
             this.video.nativeElement.muted = this.muted;
         }
+    }
+
+    onVideoEnded(): void {
+        this.videoEnded = true;
+        this.videoEndedChange.emit(true);
+        this.cdr.markForCheck();
+    }
+
+    replayVideo(): void {
+        const video = this.video?.nativeElement;
+        if (!video) return;
+        video.currentTime = 0;
+        video.play().then(() => {
+            if (this.video?.nativeElement !== video || !this.hasVideo || this.closing) return;
+            this.videoEnded = false;
+            this.videoEndedChange.emit(false);
+            this.cdr.markForCheck();
+        }).catch(error => {
+            console.error('Unable to replay artwork video', error);
+        });
     }
 
     toggleSaved(): void {

@@ -12,6 +12,7 @@
 
     <div class="gallery__mount">
         <div class="gallery__art gallery-main-image"
+             [class.gallery-main-image--viewer-open]="viewerOpen"
              (mouseenter)="onMouseEnter()"
              (mouseleave)="onMouseLeave()">
             <img *ngIf="selectedAsset"
@@ -31,18 +32,28 @@
                 #videoPlayer
                 *ngIf="videoSource"
                 class="video-overlay"
-                [class.visible]="isVideoVisible && isFirstAssetSelected()"
+                hgartVideoTeaser
+                [class.visible]="(isVideoVisible || videoEnded) && isFirstAssetSelected()"
                 [src]="videoSource"
                 muted
-                loop
                 playsinline
                 preload="metadata"
-                [attr.poster]="selectedAsset?.preview">
+                [attr.poster]="selectedAsset?.preview"
+                (teaserComplete)="onVideoEnded()"
+                (teaserDurationChange)="videoDuration = $event">
             </video>
+
+            <button *ngIf="hasVideoHover() && !isVideoVisible && !videoEnded"
+                    type="button" class="video-play-button" (click)="playVideo(); $event.stopPropagation()">
+                Play video
+            </button>
+            <hgart-video-end-card *ngIf="videoEnded && isFirstAssetSelected()"
+                [duration]="videoDuration"
+                (replay)="playVideo()"></hgart-video-end-card>
 
             <!-- Sound toggle: label appears on hover/focus -->
             <button
-                *ngIf="isVideoVisible && isFirstAssetSelected()"
+                *ngIf="isVideoVisible && !videoEnded && isFirstAssetSelected()"
                 class="volume-button"
                 (click)="toggleMute()"
                 [attr.aria-label]="isMuted ? 'Turn sound on' : 'Turn sound off'"
@@ -67,6 +78,10 @@
     [technique]="technique"
     [size]="size"
     [videoSource]="videoSource"
+    [videoEnded]="videoEnded"
+    [videoDuration]="videoDuration"
+    (videoDurationChange)="videoDuration = $event"
+    (videoEndedChange)="onViewerVideoEndedChange($event)"
     [favourite]="favourite"
     [originRect]="originRect"
     (indexChange)="onViewerIndexChange($event)"

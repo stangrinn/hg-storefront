@@ -1,0 +1,129 @@
+:host {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: block;
+    container-type: size;
+}
+
+.end-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+    background: rgb(10 10 13 / 70%);
+    backdrop-filter: blur(9px);
+}
+
+.end-card__content {
+    position: absolute;
+    top: 17.13%;
+    right: 5.44%;
+    left: 5.44%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(5px, min(3.74cqw, 2.8cqh), 22px);
+    align-items: center;
+}
+
+.end-card p {
+    margin: 0;
+}
+
+.end-card__eyebrow,
+.end-card__replay,
+.end-card__locked {
+    font: 400 clamp(7px, min(2.04cqw, 1.52cqh), 12px)/1.2 var(--hg-font-ui);
+    letter-spacing: clamp(1px, .68cqw, 4px);
+    text-transform: uppercase;
+}
+
+.end-card__eyebrow,
+.end-card__locked {
+    color: #bfbfc4;
+}
+
+.end-card__title {
+    font: italic 400 clamp(19px, min(7.48cqw, 5.58cqh), 44px)/1.1 var(--hg-font-display);
+}
+
+.end-card__qr {
+    padding: clamp(5px, min(2.04cqw, 1.52cqh), 12px);
+    background: #fff;
+    border-radius: 4px;
+}
+
+.end-card__qr img {
+    display: block;
+    width: clamp(60px, min(25.51cqw, 19.04cqh), 150px);
+    height: auto;
+}
+
+.end-card__description,
+.end-card__download {
+    font: 300 clamp(9px, min(2.38cqw, 1.77cqh), 14px)/1.57 var(--hg-font-body);
+}
+
+.end-card__description {
+    color: #e0ded9;
+}
+
+.end-card__download {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.end-card__replay {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 0;
+    color: #fff;
+    cursor: pointer;
+    background: transparent;
+}
+
+.end-card__replay img {
+    width: clamp(12px, 2.72cqw, 16px);
+    height: auto;
+}
+
+.end-card__replay:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.end-card__footer {
+    position: absolute;
+    right: 5.44%;
+    bottom: 2.5%;
+    left: 5.44%;
+}
+
+.end-card__progress {
+    height: 3px;
+    background: rgb(255 255 255 / 18%);
+}
+
+.end-card__progress span {
+    display: block;
+    height: 100%;
+    background: #fff;
+}
+
+.end-card__locked {
+    display: flex;
+    gap: clamp(2px, 1cqw, 6px);
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: clamp(5px, 1.4cqw, 8px) !important;
+    white-space: nowrap;
+}
+
+.end-card__locked img {
+    width: clamp(8px, 2.04cqw, 12px);
+    height: auto;
+}
