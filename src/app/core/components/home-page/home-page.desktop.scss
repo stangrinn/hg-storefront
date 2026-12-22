@@ -642,15 +642,53 @@
 
 @media (min-width: 1024px) and (max-width: 1919px) {
     :host {
-        .ar-flow__art { top: 3.25px; }
-        .section--ar { padding-bottom: 110px; }
-        .section--ar .section-heading > p { text-box-trim: none; }
-        .experience-card__copy h3 { font-weight: 700; }
-        .ar-flow__art::before, .ar-flow__art::after, .ar-flow__corner { content: ''; position: absolute; width: 24px; height: 24px; border-color: var(--home-muted); border-style: solid; border-width: 0; }
-        .ar-flow__art::before { left: -19.5px; top: -24.88px; border-left-width: 2px; border-top-width: 2px; }
-        .ar-flow__art::after { right: -19.5px; bottom: -17.37px; border-right-width: 2px; border-bottom-width: 2px; }
-        .ar-flow__corner--top-right { right: -31.5px; top: -24.88px; border-right-width: 2px; border-top-width: 2px; }
-        .ar-flow__corner--bottom-left { left: -19.5px; bottom: -17.37px; border-left-width: 2px; border-bottom-width: 2px; }
+        .ar-flow__art {
+            top: 3.25px;
+        }
+        .section--ar {
+            padding-bottom: 110px;
+        }
+        .section--ar .section-heading > p {
+            text-box-trim: none;
+        }
+        .experience-card__copy h3 {
+            font-weight: 700;
+        }
+        .ar-flow__art::before,
+        .ar-flow__art::after,
+        .ar-flow__corner {
+            content: "";
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--home-muted);
+            border-style: solid;
+            border-width: 0;
+        }
+        .ar-flow__art::before {
+            left: -19.5px;
+            top: -24.88px;
+            border-left-width: 2px;
+            border-top-width: 2px;
+        }
+        .ar-flow__art::after {
+            right: -19.5px;
+            bottom: -17.37px;
+            border-right-width: 2px;
+            border-bottom-width: 2px;
+        }
+        .ar-flow__corner--top-right {
+            right: -31.5px;
+            top: -24.88px;
+            border-right-width: 2px;
+            border-top-width: 2px;
+        }
+        .ar-flow__corner--bottom-left {
+            left: -19.5px;
+            bottom: -17.37px;
+            border-left-width: 2px;
+            border-bottom-width: 2px;
+        }
     }
 }
 
