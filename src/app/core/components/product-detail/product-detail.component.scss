@@ -123,9 +123,8 @@
     }
 
     .pd__note {
-        font-size: 12px;
-        line-height: 18px;
-        color: var(--pd-muted);
+        @include hg.type(body-3);
+        color: var(--pd-text-2);
     }
 
     .pd__toast {
@@ -148,9 +147,8 @@
     }
 
     .pd__ar {
-        font: 700 12px/18px Orbitron, sans-serif;
-        letter-spacing: 2px;
-        color: var(--pd-muted);
+        @include hg.type(caption);
+        color: var(--pd-text-2);
     }
 
     .variant-selector {
@@ -175,6 +173,7 @@
         width: 100%;
         height: 48px;
         padding: 0 12px;
+        @include hg.type(body-2);
         background: var(--pd-circle);
         color: var(--pd-text-2);
         border: 1px solid var(--pd-border);
@@ -218,6 +217,7 @@
         gap: 16px;
         min-height: 48px;
         padding: 12px;
+        @include hg.type(body-2);
         color: var(--pd-text-2);
         cursor: pointer;
 
@@ -301,7 +301,7 @@
 
     .pd__related-title {
         margin-top: 12px;
-        font: 500 32px/1.1 'Cormorant Garamond', serif;
+        font: 400 32px/1.1 'Cormorant Garamond', serif;
         letter-spacing: 1.28px;
         color: var(--pd-text);
     }
