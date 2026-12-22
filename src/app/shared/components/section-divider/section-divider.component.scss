@@ -353,13 +353,12 @@
     }
 
     .layer--label {
-        color: var(--divider-text-muted);
+        color: var(--hg-text-muted);
         font-family: 'Orbitron', sans-serif;
-        font-size: 10px;
-        letter-spacing: 3.5px;
+        font-size: 11px;
+        letter-spacing: .35em;
         line-height: 1;
         white-space: nowrap;
-        opacity: 0.5;
     }
 }
 

@@ -59,16 +59,13 @@
         box-shadow: 0 0 18px #7dffa0;
     }
 
+    // The badge keeps its design colours; recognition only adds the glow.
     .ar-badge {
-        background: #2a2a2c;
-        color: #999;
-        transition: background 400ms, color 400ms, box-shadow 400ms;
+        transition: box-shadow 400ms;
     }
 
     .ar-badge--live {
-        background: #3fae4f;
-        color: #fff;
-        box-shadow: 0 0 24px rgb(63 174 79 / 53%);
+        box-shadow: 0 0 24px rgb(76 175 80 / 53%);
     }
 }
 

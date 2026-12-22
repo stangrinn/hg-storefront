@@ -263,10 +263,9 @@
         }
         .statement__subtitle {
             margin-top: 40px;
-            font-family: Orbitron, sans-serif;
-            font-size: 16px;
-            line-height: 20px;
-            letter-spacing: 5.6px;
+            font-size: 32px;
+            line-height: normal;
+            letter-spacing: 1.28px;
         }
         .statement > p:last-child {
             margin-top: 24px;
@@ -431,12 +430,11 @@
         }
         .ar-badge {
             margin-top: 24px;
-            width: 132px;
             text-align: center;
-            padding: 8px 16px;
+            padding: 6px 16px;
             font-size: 12px;
-            letter-spacing: 0;
-            line-height: 14px;
+            letter-spacing: 4px;
+            line-height: normal;
         }
         .section--ar .section-heading small {
             margin-top: 40px;

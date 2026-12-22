@@ -156,11 +156,16 @@ export class HomePageComponent implements OnInit {
         },
         {
             numeral: 'IV',
+            question: 'Does it come framed?',
+            answer: 'Every artwork arrives ready to hang: canvases are stretched on a wooden frame, paper works are framed. This keeps the surface perfectly flat, so the artwork comes alive correctly in the app.',
+        },
+        {
+            numeral: 'V',
             question: 'Is it a limited edition?',
             answer: 'Yes. Each artwork is limited to 9 numbered pieces — 3 in each size — with a certificate signed by Helena.',
         },
         {
-            numeral: 'V',
+            numeral: 'VI',
             question: 'Do you ship internationally?',
             answer: 'Yes, from Cyprus to most countries, except those under EU sanctions. Every piece arrives ready to hang.',
         },

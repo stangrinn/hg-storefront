@@ -419,6 +419,12 @@ h2,
     min-height: 380px;
 }
 
+.statement--wide > p:last-child {
+    color: var(--home-ink);
+    font-size: 18px;
+    font-weight: 400;
+}
+
 .section-heading--compact > p {
     margin: 0 0 40px;
 }
@@ -621,13 +627,14 @@ h2,
 
 .ar-badge {
     margin-top: 24px;
-    padding: 8px 16px;
+    padding: 6px 16px;
     border-radius: 999px;
     background: #4caf50;
-    color: #0f0f10;
+    color: #f7f7f5;
     font-family: 'Orbitron', sans-serif;
-    font-size: 10px;
-    letter-spacing: 3px;
+    font-size: 12px;
+    line-height: normal;
+    letter-spacing: 4px;
     text-transform: uppercase;
 }
 
@@ -688,7 +695,7 @@ h2,
     margin-top: 16px;
     color: var(--home-muted);
     font-family: 'Montserrat', sans-serif;
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.4;
 }
 
@@ -729,24 +736,6 @@ h2,
     gap: 32px;
     max-width: 1040px;
     margin: 112px auto 0;
-}
-
-.faq__all {
-    display: block;
-    width: max-content;
-    margin: 40px auto 0;
-    color: var(--home-ink);
-    font: 700 12px/1.5 Orbitron, sans-serif;
-    letter-spacing: 2px;
-    text-decoration: none;
-
-    &:hover {
-        text-decoration: underline;
-    }
-
-    &:focus-visible {
-        @include hg.focus-ring;
-    }
 }
 
 .faq-card {
@@ -837,6 +826,11 @@ h2,
 
 .section--ar .section-heading > p {
     margin-top: 24px;
+}
+
+.section--ar .section-heading small {
+    color: var(--home-ink);
+    font-size: 18px;
 }
 
 
@@ -1201,7 +1195,7 @@ h2,
 @import "./home-page.motion";
 
 // Theme changes affect colors; responsive compositions select the size.
-.outline-button { @include hg.button(secondary); }
+.outline-button { @include hg.button(secondary); color: var(--hg-text-primary); }
 .solid-button { @include hg.button; }
 
 .hero__art:nth-child(-n + 2) .hero__prompt {
