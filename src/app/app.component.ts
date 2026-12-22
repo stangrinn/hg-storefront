@@ -27,6 +27,8 @@ export class AppComponent implements OnInit, OnDestroy {
     isHomePage$: Observable<boolean>;
     isCollectionPage$: Observable<boolean>;
     isProductPage$: Observable<boolean>;
+    /** Every page except the landing uses the flat secondary header on desktop. */
+    isSecondaryPage$: Observable<boolean>;
     topCollections$: Observable<GetCollectionsQuery['collections']['items']>;
 
     navigation = {
@@ -81,6 +83,7 @@ export class AppComponent implements OnInit, OnDestroy {
             filter((event): event is NavigationEnd => event instanceof NavigationEnd),
             map((event: NavigationEnd) => event.url === '/'),
         );
+        this.isSecondaryPage$ = this.isHomePage$.pipe(map(isHomePage => !isHomePage));
         this.topCollections$ = this.dataService.query<GetCollectionsQuery, GetCollectionsQueryVariables>(GET_COLLECTIONS, {
             options: {take: 25, topLevelOnly: true}
         }).pipe(

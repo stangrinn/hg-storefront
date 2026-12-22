@@ -805,9 +805,10 @@ hgart-layout-footer footer a {
     .layout--product .site-header__logo span { font-size: 9px; letter-spacing: 3px; }
 }
 
-// Figma single-artwork header (830:74150 / 349:9420).
+// Figma secondary header (Site header / Secondary Desktop, 349:9340): every page except the landing,
+// whose striped ceiling header stays exclusive to it.
 @media (min-width: 1024px) {
-    .layout--product {
+    .layout--secondary {
         .site-header {
             --layout-header-height: 92px;
             --layout-header-background: var(--hg-bg-secondary);
@@ -866,7 +867,7 @@ hgart-layout-footer footer a {
         }
     }
 
-    :host ::ng-deep .theme-light.layout--product .site-header {
+    :host ::ng-deep .theme-light.layout--secondary .site-header {
         --layout-header-background: var(--hg-bg-secondary);
         background: var(--hg-bg-secondary);
     }

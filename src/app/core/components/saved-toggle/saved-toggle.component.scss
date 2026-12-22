@@ -78,8 +78,7 @@
 }
 
 @media (min-width: 1024px) {
-    :host-context(.layout--collection),
-    :host-context(.layout--product) {
+    :host-context(.layout--secondary) {
         width: 48px;
         height: 40px;
 
