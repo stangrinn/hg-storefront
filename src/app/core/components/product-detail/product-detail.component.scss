@@ -37,8 +37,16 @@
         color: var(--pd-text-2);
     }
 
+    .pd__crumb {
+        padding: 0 8px;
+    }
+
     .pd__crumb--current {
         color: var(--pd-text-2);
+    }
+
+    .pd__slash {
+        @include breadcrumb-separator;
     }
 
     .pd__detail {

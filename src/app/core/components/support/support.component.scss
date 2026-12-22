@@ -50,7 +50,7 @@
 }
 
 .faq__slash {
-    color: var(--faq-muted);
+    @include breadcrumb-separator;
 }
 
 .faq__content {

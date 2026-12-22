@@ -52,8 +52,7 @@
 }
 
 .policy__slash {
-    color: var(--policy-muted);
-    opacity: 0.4;
+    @include breadcrumb-separator;
 }
 
 .policy__title {

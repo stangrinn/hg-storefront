@@ -48,8 +48,7 @@
 }
 
 .collection__slash {
-    color: var(--collection-muted);
-    opacity: 0.4;
+    @include breadcrumb-separator;
 }
 
 .collection__intro {
