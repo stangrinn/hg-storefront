@@ -37,6 +37,19 @@ body {
     font-family: 'Orbitron', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
 }
 
+// Design requirement: page text cannot be selected or copied; form fields stay editable.
+body {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
 body:has(hgart-layout.theme-light) {
     background: #f7f7f5;
 }
