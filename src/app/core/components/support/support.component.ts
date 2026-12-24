@@ -34,7 +34,7 @@ export class SupportComponent {
         {
             question: 'Will the app work with a copy or a photo?',
             answer: [
-                'Yes. The app recognises the image through your camera, so it works with the original, a print or a picture on a screen, as long as the artwork is one of those supported by the app. It works best when the whole image is flat, well lit and free of glare.',
+                'Yes. The app recognises the image through your camera, so it works with the original, a print or a picture on a screen. You can try it right here: open any artwork on this website on a computer or tablet and point your iPhone at it. It works best when the whole image is visible, well lit and free of glare.',
             ],
         },
         {
