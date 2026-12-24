@@ -1,8 +1,9 @@
 import { Overlay, OverlayConfig } from '@angular/cdk/overlay';
-import { ComponentPortal, PortalInjector } from '@angular/cdk/portal';
-import { Injectable, Injector } from '@angular/core';
+import { ComponentPortal } from '@angular/cdk/portal';
+import { DOCUMENT } from '@angular/common';
+import { Inject, Injectable, Injector } from '@angular/core';
 import { race, timer } from 'rxjs';
-import { finalize, mapTo, take } from 'rxjs/operators';
+import { finalize, take } from 'rxjs/operators';
 
 import { NotificationComponent } from '../../components/notification/notification.component';
 
@@ -14,7 +15,9 @@ import { NOTIFICATION_OPTIONS, NotificationOptions } from './notification-types'
  */
 @Injectable({providedIn: 'root'})
 export class NotificationService {
-    constructor(private overlay: Overlay, private injector: Injector) {
+    constructor(private overlay: Overlay,
+                private injector: Injector,
+                @Inject(DOCUMENT) private document: Document) {
     }
 
     /**
@@ -28,6 +31,8 @@ export class NotificationService {
                 scrollStrategy,
                 positionStrategy,
                 hasBackdrop: false,
+                // The overlay lives outside hgart-layout, so it must carry the theme class itself.
+                panelClass: this.document.querySelector('hgart-layout.theme-light') ? 'theme-light' : [],
             }),
         );
         const closeFn = () => {
@@ -47,7 +52,7 @@ export class NotificationService {
         );
         const notificationRef = overlayRef.attach(portal);
 
-        return race<any>(notificationRef.instance.close, timer(options.duration)).pipe(
+        return race(notificationRef.instance.close, timer(options.duration)).pipe(
             take(1),
             finalize(() => closeFn()),
         );
@@ -67,7 +72,7 @@ export class NotificationService {
             title: 'Success',
             message,
             duration: 5000,
-            type: 'error',
+            type: 'success',
         });
     }
 
@@ -80,12 +85,14 @@ export class NotificationService {
         });
     }
 
-    private createInjector(options: NotificationOptions, closeFn: () => void): PortalInjector {
+    private createInjector(options: NotificationOptions, closeFn: () => void): Injector {
         options.templateContext = {
             ...options.templateContext,
             closeFn,
         };
-        const weakMap = new WeakMap<any, any>([[NOTIFICATION_OPTIONS, options]]);
-        return new PortalInjector(this.injector, weakMap);
+        return Injector.create({
+            parent: this.injector,
+            providers: [{ provide: NOTIFICATION_OPTIONS, useValue: options }],
+        });
     }
 }

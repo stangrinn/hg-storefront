@@ -1,3 +1,4 @@
+@use '../styles/tokens' as hg;
 @import "variables";
 
 :host {
@@ -5,42 +6,346 @@
     flex-direction: column;
     min-height: 100%;
 
-    .content-holder {
-        @apply ml-[30px] mt-[40px] mr-[30px];
-
-        &-centered {
-            @apply flex items-center justify-center gap-6;
-        }
-
-        &-items {
-            @apply flex items-center justify-between text-[17px] font-bold uppercase;
-        }
-
-
-        .dashed {
-            background-image: url("/assets/icons/dashed-long.svg");
-            background-repeat: repeat;
-            width: 100%;
-            height: 2px;
-        }
-    }
-
     hgart-layout {
         flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
     }
+}
 
-    .logo-link {
-        @apply absolute bottom-[6px] left-[calc(50%-140px)];
+:host ::ng-deep hgart-layout > .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
 
-        @media screen and (max-width: 1268px) {
-            right: 26px;
-            left: auto;
-        }
+:host ::ng-deep .theme-light {
+    --layout-header-background: #f7f7f5;
+    --page-background: #f7f7f5;
+    --page-foreground: #0f0f10;
+    background: #f7f7f5;
+    color: #0f0f10;
+}
+
+:host ::ng-deep .theme-light .home-page,
+:host ::ng-deep .theme-light .home-page__hero,
+:host ::ng-deep .theme-light .home-page__section {
+    background: #f7f7f5;
+    color: #0f0f10;
+}
+
+:host ::ng-deep .theme-light .home-page__artwork-wall,
+:host ::ng-deep .theme-light .home-page__gallery {
+    background: #e8e5df;
+}
+
+:host ::ng-deep .theme-light .home-page h2,
+:host ::ng-deep .theme-light .home-page h3,
+:host ::ng-deep .theme-light .home-page p {
+    color: #2a2a2d;
+}
+
+:host ::ng-deep .theme-light hgart-layout-footer,
+:host ::ng-deep .theme-light hgart-layout-footer footer {
+    color: #0f0f10;
+}
+
+:host ::ng-deep .theme-light hgart-layout-footer .footer-wrapper,
+:host ::ng-deep .theme-light hgart-layout-footer .footer-grid,
+:host ::ng-deep .theme-light hgart-layout-footer .footer-grid > div + div {
+    border-color: #c7c3bc;
+}
+
+:host ::ng-deep .theme-light hgart-layout-footer a,
+:host ::ng-deep .theme-light hgart-layout-footer .footer-bottom,
+:host ::ng-deep .theme-light hgart-layout-footer .slogan {
+    color: #2a2a2d;
+}
+
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 35%);
+}
+
+.site-header {
+    --layout-header-background: #0f0f10;
+    --layout-header-height: 92px;
+
+    position: relative;
+    z-index: 20;
+    display: block;
+    height: 92px;
+    overflow: hidden;
+    background: #0f0f10;
+    color: #f7f7f5;
+}
+
+:host ::ng-deep .theme-light .site-header {
+    --layout-header-background: #f7f7f5;
+    background: #f7f7f5;
+    color: #0f0f10;
+}
+
+:host ::ng-deep .theme-light .site-header__ceiling span {
+    background: linear-gradient(180deg, #fff, #f2efea);
+}
+
+:host ::ng-deep .theme-light .site-header__logo span {
+    color: #8a8a8f;
+}
+
+// The exported SVGs are drawn for the dark header (#e0ded9); this turns them into the dark ink of the light theme.
+:host ::ng-deep .theme-light .site-header__logo img,
+:host ::ng-deep .theme-light .site-header__like img,
+:host ::ng-deep .theme-light .site-header__menu img {
+    filter: brightness(0) invert(0.16);
+}
+
+:host ::ng-deep .theme-light .site-header__utilities hgart-cart-toggle button {
+    color: #2a2a2d;
+}
+
+.site-header__ceiling {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.site-header__ceiling span {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 124px;
+    background: linear-gradient(180deg, #232326, #171719);
+}
+
+.site-header__ceiling span:nth-child(1) { left: calc(50% - 644px); }
+.site-header__ceiling span:nth-child(2) { left: calc(50% - 353px); }
+.site-header__ceiling span:nth-child(3) { left: calc(50% + 229px); }
+.site-header__ceiling span:nth-child(4) { left: calc(50% + 520px); }
+
+:host ::ng-deep .theme-light .site-header__ceiling span {
+    background: linear-gradient(180deg, #fff, #f2efea);
+}
+
+.site-header__menu {
+    position: absolute;
+    top: 24px;
+    left: 60px;
+    width: 32px;
+    height: 32px;
+}
+
+::ng-deep .site-header__menu button {
+    display: block;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f7f7f5;
+    cursor: pointer;
+}
+
+::ng-deep .site-header__menu img {
+    display: block;
+}
+
+.site-header__logo {
+    position: absolute;
+    top: 19px;
+    left: 50%;
+    display: flex;
+    width: 252px;
+    height: 53px;
+    align-items: center;
+    flex-direction: column;
+    gap: 7px;
+    justify-content: center;
+    transform: translateX(-50%);
+}
+
+.site-header__logo img {
+    display: block;
+}
+
+.site-header__logo span {
+    width: 100%;
+    color: #8a8a8f;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    line-height: 1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.site-header__utilities {
+    position: absolute;
+    right: 60px;
+    top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    height: 48px;
+}
+
+.site-header__theme,
+.site-header__like {
+    display: block;
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.site-header__theme {
+    width: 70px;
+    height: 48px;
+}
+
+.site-header__like {
+    position: relative;
+    width: 24px;
+    height: 24px;
+}
+
+.site-header__like-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 16px;
+    padding: 0 4px;
+    font-family: Orbitron, sans-serif;
+    font-size: 10px;
+    line-height: 16px;
+    color: #0f0f10;
+    text-align: center;
+    background: #f7f7f5;
+    border-radius: 8px;
+}
+
+:host ::ng-deep .theme-light .site-header__like-badge {
+    color: #f7f7f5;
+    background: #0f0f10;
+}
+
+.site-header__theme img,
+.site-header__like img {
+    display: block;
+}
+
+.site-header__theme-icon--light {
+    filter: invert(1);
+}
+
+::ng-deep .site-header__utilities hgart-cart-toggle button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e0ded9;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    line-height: 1;
+}
+
+@media (max-width: 720px) {
+    .site-header {
+        --layout-header-height: 76px;
+
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 92px;
+        align-items: center;
+        gap: 8px;
+        height: 76px;
+        padding: 0 12px;
     }
 
+    .site-header__ceiling {
+        display: none;
+    }
+
+    .site-header__menu {
+        position: static;
+        width: 44px;
+        height: 44px;
+    }
+
+    ::ng-deep .site-header__menu button {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+    }
+
+    ::ng-deep .site-header__menu img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .site-header__logo {
+        position: static;
+        min-width: 0;
+        width: 100%;
+        height: auto;
+        transform: none;
+    }
+
+    .site-header__logo img {
+        width: 64px;
+        height: auto;
+    }
+
+    .site-header__logo span {
+        font-size: 7px;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+
+    .site-header__utilities {
+        position: static;
+        gap: 4px;
+        height: 44px;
+    }
+
+    .site-header__theme,
+    .site-header__like {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+    }
+
+    .site-header__theme img {
+        width: 40px;
+        height: auto;
+    }
+
+    .site-header__like img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .site-header__like-badge {
+        top: 0;
+        right: 0;
+    }
+
+    ::ng-deep .site-header__utilities hgart-cart-toggle button {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
 }
 
 /* Route animation wrapper styles */
@@ -149,16 +454,259 @@ hgart-layout-footer footer .footer-grid>div+div+div {
     border-left: 1px solid rgba(0, 0, 0, 1);
 }
 
-/* Footer headings: 22px */
-hgart-layout-footer footer h3 {
-    font-size: 22px !important;
-    line-height: 1.1;
+// Universal footer shared by all page types (Figma node 641:8616, breakpoints 420/768/1024/1600/1920).
+// 1600 and 1920 share the single-row layout; narrower desktop widths use the two-row layout.
+.site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding: 72px 60px 48px;
+    background: var(--hg-bg-surface);
 }
 
-/* Footer links: 14px */
-hgart-layout-footer footer a {
-    font-size: 14px !important;
+.site-footer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+}
 
+.site-footer__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.site-footer__identity-label {
+    @include hg.type(caption);
+    margin: 0;
+    color: var(--hg-text-muted);
+}
+
+.site-footer__slogan {
+    margin: 0;
+    font-family: var(--hg-font-display);
+    font-size: 40px;
+    font-style: italic;
+    color: var(--hg-text-secondary);
+}
+
+.site-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    white-space: nowrap;
+}
+
+.site-footer__nav {
+    display: flex;
+    gap: 40px;
+}
+
+.site-footer__nav a {
+    @include hg.type(button);
+    color: var(--hg-text-secondary);
+}
+
+.site-footer__email {
+    width: fit-content;
+    font-family: var(--hg-font-body);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 26px;
+    color: var(--hg-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.site-footer__app {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.site-footer__app-qr {
+    display: flex;
+    flex: none;
+    padding: 8px;
+    background: #fff;
+    border-radius: 4px;
+
+    img { display: block; width: 96px; height: 96px; }
+}
+
+.site-footer__app-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.site-footer__app-copy--compact {
+    display: none;
+}
+
+.site-footer__app-label {
+    @include hg.type(caption);
+    margin: 0;
+    color: var(--hg-text-muted);
+}
+
+.site-footer__app-title {
+    margin: 0;
+    font-family: var(--hg-font-display);
+    font-size: 24px;
+    font-style: italic;
+    line-height: normal;
+    color: var(--hg-text-primary);
+}
+
+.site-footer__app-link {
+    font-family: var(--hg-font-body);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22px;
+    color: var(--hg-text-primary);
+    text-decoration: underline;
+}
+
+.site-footer__app-button {
+    @include hg.button($variant: secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 56px;
+    padding: 0 32px;
+
+    &::after { content: none; }
+}
+
+.site-footer__divider {
+    height: 1px;
+    background: var(--hg-border-subtle);
+}
+
+.site-footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.site-footer__social {
+    display: flex;
+    gap: 24px;
+}
+
+.site-footer__social a {
+    @include hg.type(subtitle);
+    color: var(--hg-text-primary);
+    text-transform: lowercase;
+}
+
+.site-footer__copyright {
+    @include hg.type(caption);
+    margin: 0;
+    color: var(--hg-text-muted);
+}
+
+// 1024-1599: the two-row tablet/small-desktop composition (Figma "1024" variant).
+@media (min-width: 1024px) and (max-width: 1599px) {
+    .site-footer { padding: 56px 32px 40px; gap: 40px; }
+
+    .site-footer__top {
+        flex-wrap: wrap;
+        row-gap: 24px;
+    }
+
+    .site-footer__identity { order: 1; }
+    .site-footer__app { order: 2; }
+
+    .site-footer__links {
+        order: 3;
+        flex: 1 1 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    .site-footer__slogan { font-size: 36px; }
+    .site-footer__app-title { font-size: 22px; }
+    .site-footer__app-qr img { width: 88px; height: 88px; }
+    .site-footer__nav { gap: 28px; }
+}
+
+// 1600-1919: single-row layout with the Figma "1600" variant's tighter QR/nav sizing.
+@media (min-width: 1600px) and (max-width: 1919px) {
+    .site-footer__app-qr img { width: 88px; height: 88px; }
+    .site-footer__nav { gap: 28px; }
+}
+
+// 721-1023: Figma "768" variant (centered stack, download button instead of a QR code).
+@media (min-width: 721px) and (max-width: 1023px) {
+    .site-footer { gap: 36px; padding: 56px 40px 40px; }
+    .site-footer__slogan { font-size: 36px; }
+    .site-footer__nav { gap: 18px 28px; }
+    .site-footer__app-title { font-size: 26px; }
+}
+
+// <=1023 shared mobile/tablet layout (Figma "420"/"768" variants): centered stack, no QR.
+@media (max-width: 1023px) {
+    .site-footer {
+        align-items: center;
+        gap: 32px;
+        padding: 48px 20px 40px;
+        text-align: center;
+    }
+
+    .site-footer__top {
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .site-footer__identity { align-items: center; }
+    .site-footer__slogan { font-size: 32px; }
+
+    // Links and email are flattened into the same stacked column as Identity/App, matching Figma's
+    // flat sibling layout at these widths instead of the nested "Links + Email" block used from 1024 up.
+    .site-footer__links { display: contents; }
+
+    .site-footer__nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px 24px;
+    }
+
+    .site-footer__app {
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+    }
+
+    .site-footer__app-qr,
+    .site-footer__app-copy--full {
+        display: none;
+    }
+
+    .site-footer__app-copy--compact {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+    }
+
+    .site-footer__app-title { font-size: 24px; }
+
+    .site-footer__bottom { flex-direction: column; gap: 20px; }
+    .site-footer__social { justify-content: center; }
+    .site-footer__copyright { max-width: 320px; }
+}
+
+/* Footer links: hover-grow underline (size comes from each link's own class now). */
+hgart-layout-footer footer a {
     text-decoration: none;
     position: relative;
 
@@ -178,29 +726,150 @@ hgart-layout-footer footer a {
     }
 }
 
+.site-header__identity--compact { display: none; }
 
-.logo-link {
-    display: flex;
-    align-items: center;
-
-    img.logo {
-        max-height: 42px;
-        animation: hue-rotate 10s infinite;
-    }
-
-    &:link,
-    &:visited {
-        color: #0e95c7;
-        font-size: 22px;
+@media (max-width: 1023px) {
+    .layout--compact-header {
+        .site-header { --layout-header-height: 92px; display: block; height: 92px; padding: 0; }
+        .site-header__menu { position: absolute; left: 10px; top: 24px; }
+        .site-header__logo { position: absolute; top: 19.5px; left: 50%; width: 73px; height: 53px; gap: 10px; transform: translateX(-50%); }
+        .site-header__logo img { width: auto; height: auto; transform: scaleX(-1); }
+        .site-header__identity { display: none; }
+        .site-header__identity--compact { display: block; text-transform: uppercase; width: auto; font-size: 12px; line-height: 14px; letter-spacing: 4px; }
+        .site-header__utilities { position: absolute; right: 4px; top: 24px; }
+        .site-header__theme { display: none; }
     }
 }
 
-@keyframes hue-rotate {
-    0% {
-        filter: hue-rotate(0deg) brightness(0.9);
+@media (min-width: 721px) and (max-width: 1023px) {
+    .layout--compact-header {
+        .site-header { box-shadow: inset 0 -4px 20px rgb(0 0 0 / 25%); }
+        .site-header__menu { left: 22px; }
+        .site-header__menu ::ng-deep button { display: grid; width: 44px; height: 44px; place-items: center; }
+        .site-header__ceiling { display: block; }
+        .site-header__ceiling span { position: absolute; top: 0; height: 92px; }
+        .site-header__ceiling span:nth-child(1) { left: calc(50% - 204px); }
+        .site-header__ceiling span:nth-child(2) { left: calc(50% + 77px); }
+        .site-header__ceiling span:nth-child(n + 3) { display: none; }
+        .site-header__utilities { right: 0; top: 24px; gap: 32px; height: 44px; }
+        .site-header__theme { display: block; width: 45px; height: 44px; }
+        .site-header__theme img { display: block; width: auto; height: auto; }
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1919px) {
+    .layout--home {
+        .site-header__logo { gap: 10px; }
+        .site-header__logo img { transform: scaleX(-1); }
+        .site-header__menu { top: 32px; }
+    }
+}
+
+@media (min-width: 1024px) {
+    .layout--collection {
+        .site-header { --layout-header-background: #1a1a1c; background: #1a1a1c; border-bottom: 1px solid #e0ded9; }
+        .site-header__ceiling { display: none; }
     }
 
-    100% {
-        filter: hue-rotate(360deg) brightness(0.9);
+    :host ::ng-deep .theme-light.layout--collection .site-header {
+        --layout-header-background: #f2efea;
+        background: #f2efea;
+        border-color: #e0ded9;
+    }
+}
+
+@media (min-width: 1024px) {
+    .layout--collection {
+        .site-header__logo { top: 19.5px; gap: 16px; }
+        .site-header__logo picture { display: block; position: relative; width: 252px; height: 27.512px; flex: none; }
+        .site-header__logo img { position: absolute; top: -1.487px; transform: scaleX(-1); }
+        .site-header__identity { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+        .site-header__menu { top: 30px; }
+    }
+}
+
+// Product detail uses the full identity and flat header from the mobile artwork frame.
+@media (max-width: 720px) {
+    .layout--product {
+        .site-header { --layout-header-height: 92px; --layout-header-background: #1a1a1c; display: block; height: 92px; padding: 0; background: #1a1a1c; border-bottom: 1px solid #e0ded9; }
+        .site-header__menu { position: absolute; left: 10px; top: 24px; }
+        .site-header__logo { position: absolute; top: 19.5px; left: 50%; width: 252px; height: 53px; gap: 16px; transform: translateX(-50%); }
+        .site-header__logo picture { display: block; position: relative; width: 252px; height: 27.512px; }
+        .site-header__logo img { position: absolute; top: -1.487px; width: auto; height: auto; transform: scaleX(-1); }
+        .site-header__logo span { font-size: 12px; letter-spacing: 4px; line-height: normal; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+        .site-header__utilities { position: absolute; right: 4px; top: 24px; }
+        .site-header__theme { display: none; }
+    }
+    :host ::ng-deep .theme-light.layout--product .site-header { --layout-header-background: #f2efea; background: #f2efea; }
+}
+@media (max-width: 380px) {
+    .layout--product .site-header__logo span { font-size: 9px; letter-spacing: 3px; }
+}
+
+// Figma secondary header (Site header / Secondary Desktop, 349:9340): every page except the landing,
+// whose striped ceiling header stays exclusive to it.
+@media (min-width: 1024px) {
+    .layout--secondary {
+        .site-header {
+            --layout-header-height: 92px;
+            --layout-header-background: var(--hg-bg-secondary);
+            height: 92px;
+            background: var(--hg-bg-secondary);
+            border-bottom: 1px solid var(--hg-bg-muted);
+        }
+
+        .site-header__ceiling {
+            display: none;
+        }
+
+        .site-header__menu {
+            top: 30px;
+            left: 60px;
+        }
+
+        .site-header__logo {
+            top: 50%;
+            left: 50%;
+            width: 252px;
+            height: 53px;
+            gap: 16px;
+            transform: translate(-50%, -50%);
+        }
+
+        .site-header__logo picture {
+            position: relative;
+            display: block;
+            flex: none;
+            width: 252px;
+            height: 27.512px;
+        }
+
+        .site-header__logo img {
+            position: absolute;
+            top: -1.487px;
+            transform: scaleX(-1);
+        }
+
+        .site-header__identity {
+            color: var(--hg-text-muted);
+            font-size: 12px;
+            line-height: normal;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-box-trim: trim-both;
+            text-box-edge: cap alphabetic;
+        }
+
+        .site-header__utilities {
+            top: 22px;
+            right: 60px;
+            gap: 48px;
+            height: 48px;
+        }
+    }
+
+    :host ::ng-deep .theme-light.layout--secondary .site-header {
+        --layout-header-background: var(--hg-bg-secondary);
+        background: var(--hg-bg-secondary);
     }
 }

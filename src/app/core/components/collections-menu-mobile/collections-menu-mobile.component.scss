@@ -1,83 +1,267 @@
-@import "variables";
+// Figma: Carousel/Menu (582:7081)
+$text-primary: #f7f7f5;
+$text-secondary: #e0ded9;
+$text-muted: #8a8a8f;
+$highlight-bg: rgba(217, 217, 217, 0.2);
+
+// Horizontal bleed of the highlight bar around the text column (24px from the edge vs 36px text inset).
+$highlight-bleed-x: 12px;
+
+// 40px tall bar around a 14.4px line.
+$highlight-padding-y: 12.8px;
+
+.menu-theme {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .menu-theme {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 8px 0;
+        border: 0;
+        background: transparent;
+        color: $text-primary;
+        cursor: pointer;
+        font: 12px/1.5 Orbitron, sans-serif;
+        letter-spacing: 2px;
+        text-align: left;
+        text-transform: uppercase;
+    }
+}
 
 :host {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     position: fixed;
-    height: 100vh;
-    width: 100%;
     top: 0;
     left: 0;
     bottom: 0;
-    transform: translateX(-102vw) translateX(3rem);
+    width: 416px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 30 !important;
+    visibility: hidden;
+    transform: translateX(-100%);
     transition: transform 0.3s;
-    overflow: auto;
+    overflow: hidden;
+    background: #0f0f10;
 
     &.visible {
+        visibility: visible;
         transform: translateX(0);
     }
 
-    .drawer-content {
-        @apply pointer-events-none fixed inset-y-0 left-0 flex w-[20%];
+    @media (max-width: 768px) {
+        width: 100%;
+    }
+}
 
-        ul li a {
-            @apply block text-gray-700 cursor-pointer w-full hover:bg-gray-50 hover:text-black items-center font-medium;
-            padding: 8px 16px;
-            margin-bottom: 12px;
-            font-size: 14px;
-            text-transform: uppercase;
-            font-weight: 500;
+.drawer-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.drawer-content {
+    position: relative;
+    display: block;
+    width: 100%;
+    pointer-events: none;
+
+    > div {
+        width: 100%;
+    }
+
+    &-backdrop {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    &-holder {
+        padding: 66px 36px 123px;
+    }
+
+    &-title {
+        display: flex;
+        width: 100%;
+        height: 22px;
+        align-items: center;
+        justify-content: space-between;
+        color: $text-secondary;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+
+        button {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
         }
 
-        &-title {
-            @apply text-[18px] font-bold uppercase;
-            padding: 8px 0 8px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        img {
+            display: block;
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    &-list {
+        display: flex;
+        flex-direction: column;
+        gap: 48px;
+        margin: 48px 0 3px;
+        padding: 0;
+        list-style: none;
+
+        ul {
+            margin: 32px 0 0;
+            padding: 0;
+            list-style: none;
         }
 
-        &-holder {
-            @apply overflow-y-hidden sm:px-6;
-            padding: 66px 52px;
-
-            .dashed {
-                background-image: url("/assets/icons/dashed.svg");
-                width: 100%;
-                height: 2px;
-            }
+        ul li + li {
+            margin-top: 32px;
         }
 
-        &-list {
-            padding-top: 42px;
-            padding-bottom: 50px;
-        }
-
-        @media (max-width: 1268px) {
-            width: 40%;
-        }
-
-        @media (max-width: 768px) {
-            width: 100%;
-        }
-
-        .extra-footer {
-            
-            padding: 50px 16px;
-            flex-direction: column;
-            row-gap: 16px;
-
-            h3 {
-                font-size: 18px;
-            }
-
-            a {
-                font-size: 14px;
-                font-weight: 500;
-                @apply block text-gray-700;
-            }
-
+        li {
+            margin: 0;
+            padding: 0;
         }
     }
 }
+
+// Shared look of every menu link: Orbitron caption, muted, with a full-width highlight bar on hover/active.
+.drawer-content-list a,
+.extra-footer > a {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    color: $text-muted;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    &:hover,
+    &.active {
+        // Negative margins keep the layout stable while the bar grows around the text.
+        margin: (-$highlight-padding-y) (-$highlight-bleed-x);
+        padding: $highlight-padding-y $highlight-bleed-x;
+        background: $highlight-bg;
+        color: $text-secondary;
+    }
+}
+
+.menu-divider {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    margin: 45px 0;
+
+    // Brush stroke is drawn at its natural size and overflows the 12px box, as in the design.
+    &::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: -2px;
+        width: 346px;
+        height: 15.45px;
+        background: url('/assets/header/menu-divider.svg') no-repeat 0 0 / 100% 100%;
+    }
+}
+
+.extra-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 42.5px;
+    padding: 0;
+
+    h3 {
+        margin: 0;
+        padding: 0;
+        color: $text-secondary;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+    }
+}
+
+.menu-auth {
+    display: flex;
+    gap: 22px;
+    color: $text-muted;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    line-height: 1.2;
+    text-transform: uppercase;
+
+    a {
+        color: $text-primary;
+        font-weight: 700;
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: #fff;
+        }
+    }
+}
+
+// Light theme: Figma Carousel/Menu (817:71969). The exported SVGs are drawn for the dark menu, so they are recoloured with a filter.
+:host-context(.theme-light) {
+    background: #e5e5e5;
+
+    .drawer-content-title,
+    .extra-footer h3 {
+        color: #2a2a2d;
+    }
+
+    .drawer-content-title img {
+        filter: brightness(0) invert(0.16);
+    }
+
+    .drawer-content-list a,
+    .extra-footer > a {
+        color: #66666b;
+
+        &:hover,
+        &.active {
+            color: #2a2a2d;
+        }
+    }
+
+    .menu-divider::before {
+        filter: brightness(0) invert(0.16);
+    }
+
+    .menu-auth {
+        color: #66666b;
+
+        a {
+            color: #0f0f10;
+
+            &:hover {
+                color: #000;
+            }
+        }
+    }
+}
+
+:host-context(.theme-light) .menu-theme { color: #2a2a2d; }

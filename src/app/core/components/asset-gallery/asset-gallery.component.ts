@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, Input, OnChanges, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import PhotoSwipeLightbox from 'photoswipe/lightbox';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, Input, OnChanges, OnInit, PLATFORM_ID, SimpleChanges, ViewChild } from '@angular/core';
 import { AssetFragment } from '../../../common/generated-types';
-import './types.d';
 import { isPlatformBrowser } from '@angular/common';
+import { FavouriteItem } from '../../providers/favourites/favourites.service';
+import { GalleryViewerItem } from '../gallery-viewer/gallery-viewer.component';
 
 export type AssetWithDimensions = Pick<AssetFragment, 'id' | 'preview' | 'width' | 'height'>;
 
@@ -20,6 +19,13 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     /** Video source URL for hover effect on first image */
     @Input() videoSource?: string | null = null;
 
+    /** Wall label data for the fullscreen viewer. */
+    @Input() title = '';
+    @Input() year?: string | null;
+    @Input() technique?: string | null;
+    @Input() size?: string | null;
+    @Input() favourite: FavouriteItem | null = null;
+
     @ViewChild('mainPreview', { static: false })
     featuredAssetLoaded = false;
     private mainPreview: ElementRef<HTMLImageElement>;
@@ -27,20 +33,36 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     @ViewChild('videoPlayer', { static: false })
     videoPlayer: ElementRef<HTMLVideoElement>;
 
+    @ViewChild('mainImage', { static: false })
+    mainImage?: ElementRef<HTMLImageElement>;
+
     selectedAsset?: AssetWithDimensions;
-    private gallery: any;
+
+    get ratio(): number {
+        const { width, height } = this.selectedAsset ?? {};
+        return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? width / height : 4 / 5;
+    }
+
+    /** Fullscreen viewer state */
+    viewerOpen = false;
+    viewerIndex = 0;
 
     /** Controls video visibility on hover */
     isVideoVisible = false;
 
+    videoEnded = false;
+    videoDuration: number | null = null;
+
     /** Track if video was loaded at least once for caching */
     private videoLoadedOnce = false;
+
+    private playAttempt = 0;
 
     /** Track muted state of video */
     isMuted = true;
 
     constructor(
-        @Inject(PLATFORM_ID) private platformId: any,
+        @Inject(PLATFORM_ID) private platformId: object,
         private cdr: ChangeDetectorRef
     ) { }
 
@@ -48,17 +70,24 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
         this.selectImage(this.selectedAssetId);
     }
 
-    ngOnChanges() {
+    ngOnChanges(changes: SimpleChanges) {
+        if (changes.videoSource && !changes.videoSource.firstChange) {
+            this.stopVideo();
+            this.videoEnded = false;
+            this.videoLoadedOnce = false;
+            this.videoDuration = null;
+        }
+        // `favourite` is a fresh object on every parent check; it must not reset the chosen thumbnail.
+        if (!changes.assets && !changes.selectedAssetId) {
+            return;
+        }
+        this.viewerItems = (this.assets ?? []).map(asset => ({ id: asset.id, src: asset.preview, width: asset.width, height: asset.height }));
         if (this.assets) {
-            this.initPhotoswipe();
             this.selectImage(this.selectedAssetId);
         }
     }
 
     ngAfterViewInit() {
-        if (this.assets) {
-            this.initPhotoswipe();
-        }
         // Preload video for faster playback
         this.preloadVideo();
     }
@@ -67,46 +96,47 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
         this.featuredAssetLoaded = true;
     }
 
-    private initPhotoswipe() {
-        if (isPlatformBrowser(this.platformId)) {
-
-            const items = this.assets?.map(asset => ({
-                src: asset.preview,
-                msrc: asset.preview + '?preset=medium',
-                width: asset.width || 1000,
-                height: asset.height || 1000,
-            }));
-
-            this.gallery = new PhotoSwipeLightbox({
-                dataSource: items,
-                pswpModule: () => import('photoswipe'),
-                showHideOpacity: true,
-            });
-
-            // this.gallery.on('uiRegister', () => {
-            //     console.log('PhotoSwipe UI registered');
-            // });
-
-            this.gallery.init();
-        }
-    }
-
     selectImage(assetId: string) {
+        const previousId = this.selectedAsset?.id;
         if (assetId !== null) {
             this.selectedAsset = this.assets?.find(a => a.id === assetId);
         } else {
             this.selectedAsset = this.assets?.[0];
         }
-        // Hide video when switching images
-        this.isVideoVisible = false;
+        if (previousId !== this.selectedAsset?.id) {
+            this.stopVideo();
+            this.videoEnded = false;
+        }
     }
 
+    viewerItems: GalleryViewerItem[] = [];
+
+    /** Rect of the on-page painting for the viewer's fly-in / fly-back. */
+    readonly originRect = (): DOMRect | null => this.mainImage?.nativeElement.getBoundingClientRect() ?? null;
+
     openImage(assetId: string) {
-        if (!this.assets) {
+        if (!this.assets || !isPlatformBrowser(this.platformId)) {
             return;
         }
-        const index = this.assets.findIndex(a => a.id === assetId);
-        this.gallery.loadAndOpen(index);
+        this.viewerIndex = Math.max(0, this.assets.findIndex(a => a.id === assetId));
+        this.stopVideo();
+        this.viewerOpen = true;
+        this.cdr.markForCheck();
+    }
+
+    onViewerIndexChange(index: number) {
+        this.viewerIndex = index;
+        const asset = this.assets?.[index];
+        if (asset) {
+            this.selectImage(asset.id);
+        }
+        this.cdr.markForCheck();
+    }
+
+    onViewerClosed() {
+        this.viewerOpen = false;
+        this.cdr.markForCheck();
+        this.mainImage?.nativeElement.focus({ preventScroll: true });
     }
 
     /**
@@ -132,7 +162,7 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
     /**
      * Preloads video for faster playback on hover.
      * Uses intelligent loading strategy:
-     * - Loads metadata first (lightweight)
+     * - Metadata loads automatically from the template's `preload="metadata"` attribute
      * - Full video loads on first interaction or after a delay
      */
     private preloadVideo(): void {
@@ -141,10 +171,11 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
         }
 
         const video = this.videoPlayer.nativeElement;
-        
-        // Start with metadata only (fast)
-        video.preload = 'metadata';
-        video.load();
+
+        // The template already sets `preload="metadata"` on the <video>, which makes the browser
+        // start fetching metadata as soon as the element (with its `src`) is attached to the DOM.
+        // Calling `video.load()` here again — with the same `src`/`preload` — would only abort that
+        // in-flight request and restart it from scratch, doubling the network transfer for nothing.
 
         // Preload full video after component is visible and user is likely to interact
         if ('IntersectionObserver' in window) {
@@ -181,65 +212,72 @@ export class AssetGalleryComponent implements OnInit, OnChanges, AfterViewInit {
      * Shows and plays video on mouse enter (only for first image).
      */
     onMouseEnter(): void {
-        if (!this.hasVideoHover()) return;
+        if (!isPlatformBrowser(this.platformId) || !window.matchMedia('(hover: hover)').matches ||
+            !this.hasVideoHover() || this.videoEnded || this.viewerOpen) return;
 
-        if (this.videoPlayer?.nativeElement) {
-            const video = this.videoPlayer.nativeElement;
-            
-            // Force full preload on first interaction if not already loaded
-            if (!this.videoLoadedOnce) {
-                video.preload = 'auto';
-                video.load();
-                this.videoLoadedOnce = true;
-            }
+        this.playVideo();
+    }
 
-            this.isVideoVisible = true;
+    playVideo(): void {
+        if (!this.hasVideoHover() || !this.videoPlayer?.nativeElement) return;
 
-            // Use requestAnimationFrame for smoother transition
-            requestAnimationFrame(() => {
-                video.currentTime = 0;
-                video.muted = true;
-                video.play().catch(() => { /* Silently fail */ });
-                this.cdr.markForCheck();
-            });
+        const video = this.videoPlayer.nativeElement;
+        const wasEnded = this.videoEnded;
+        const attempt = ++this.playAttempt;
+
+        if (!this.videoLoadedOnce) {
+            video.preload = 'auto';
+            video.load();
+            this.videoLoadedOnce = true;
         }
+
+        this.isVideoVisible = true;
+        this.videoEnded = false;
+        video.currentTime = 0;
+        video.muted = this.isMuted;
+        video.play().catch(error => {
+            if (attempt !== this.playAttempt) return;
+            this.isVideoVisible = false;
+            this.videoEnded = wasEnded;
+            console.error('Unable to play artwork video', error);
+            this.cdr.markForCheck();
+        });
+        this.cdr.markForCheck();
+    }
+
+    onVideoEnded(): void {
+        this.videoEnded = true;
+        this.cdr.markForCheck();
     }
 
     /**
      * Hides video and stops playback on mouse leave.
      */
     onMouseLeave(): void {
-        if (!this.videoSource) return;
-        console.log('Mouse leave the video play triggered');
+        if (!isPlatformBrowser(this.platformId) || !window.matchMedia('(hover: hover)').matches || this.videoEnded) return;
+        this.stopVideo();
+    }
+
+    private stopVideo(): void {
+        this.playAttempt++;
         this.isVideoVisible = false;
-        this.isMuted = true;
         this.cdr.markForCheck();
+        this.videoPlayer?.nativeElement.pause();
+    }
 
-        if (this.videoPlayer?.nativeElement) {
-            const video = this.videoPlayer.nativeElement;
-            video.muted = true;
-            video.pause();
-        }
+    onViewerVideoEndedChange(ended: boolean): void {
+        this.videoEnded = ended;
+        this.isVideoVisible = false;
+        this.cdr.markForCheck();
     }
 
     /**
-     * Unmutes video when hovering over volume button.
+     * Toggles the video sound; the choice persists while the page is open.
      */
-    onVolumeButtonEnter(): void {
+    toggleMute(): void {
         if (this.videoPlayer?.nativeElement) {
-            this.videoPlayer.nativeElement.muted = false;
-            this.isMuted = false;
-            this.cdr.markForCheck();
-        }
-    }
-
-    /**
-     * Mutes video when leaving volume button.
-     */
-    onVolumeButtonLeave(): void {
-        if (this.videoPlayer?.nativeElement) {
-            this.videoPlayer.nativeElement.muted = true;
-            this.isMuted = true;
+            this.isMuted = !this.isMuted;
+            this.videoPlayer.nativeElement.muted = this.isMuted;
             this.cdr.markForCheck();
         }
     }

@@ -1,0 +1,65 @@
+<div class="drawer" [class.drawer--visible]="visible" role="dialog" [attr.aria-modal]="visible ? true : null" aria-labelledby="saved-title"
+    [attr.aria-hidden]="!visible" [attr.inert]="visible ? null : ''">
+    <div class="drawer__backdrop" (click)="close()"></div>
+
+    <aside class="drawer__panel" [hgartDrawerFocus]="visible" (drawerDismiss)="close()" *ngIf="favourites.items$ | async as items">
+        <header class="drawer__header">
+            <div class="drawer__heading">
+                <p class="drawer__eyebrow">YOUR FAVOURITES · {{ items.length }}</p>
+                <h2 class="drawer__title" id="saved-title">Saved artworks</h2>
+            </div>
+
+            <button type="button" class="drawer__close" cdkFocusInitial aria-label="Close saved artworks" (click)="close()">
+                <img class="hg-icon" src="assets/icons/design-system/close.svg" alt="">
+            </button>
+        </header>
+
+        <p class="drawer__note" role="status" *ngIf="favourites.persistenceError$ | async; else storageNote">
+            Your browser couldn’t save these artworks. They remain available in this tab until you leave or reload the page.
+        </p>
+        <ng-template #storageNote>
+            <p class="drawer__note">Saved on this device only. No account needed — clearing your browser data removes the list.</p>
+        </ng-template>
+
+        <div class="drawer__body">
+            <ul class="drawer__list" *ngIf="items.length; else empty">
+                <li class="drawer__item" *ngFor="let item of items; trackBy: trackBySlug">
+                    <a class="drawer__thumb" [routerLink]="['/product', item.slug]" (click)="close()">
+                        <img *ngIf="item.image" [src]="{ preview: item.image, focalPoint: null } | assetPreview:216:288" [alt]="item.name">
+                    </a>
+
+                    <div class="drawer__info">
+                        <p class="drawer__collection" *ngIf="item.collection">{{ item.collection }}</p>
+                        <a class="drawer__name" [routerLink]="['/product', item.slug]" (click)="close()">{{ item.name }}</a>
+                        <button type="button" class="drawer__interest" (click)="registerInterest(item)">REGISTER INTEREST</button>
+                    </div>
+
+                    <button type="button" class="drawer__remove" aria-label="Remove from favourites"
+                        (click)="favourites.remove(item.slug)">
+                        <img class="hg-icon" src="assets/icons/collection/saved.svg" alt="">
+                    </button>
+                </li>
+            </ul>
+
+            <ng-template #empty>
+                <div class="drawer__empty">
+                    <span class="drawer__empty-icon" aria-hidden="true">
+                        <img class="hg-icon" src="assets/icons/design-system/heart.svg" alt="">
+                    </span>
+                    <p class="drawer__empty-title">Make room for what moves you.</p>
+                    <p class="drawer__empty-text">Tap the heart on any artwork to keep it here for another look.</p>
+                </div>
+            </ng-template>
+        </div>
+
+        <footer class="drawer__footer" *ngIf="items.length; else emptyFooter">
+            <button type="button" class="drawer__cta" (click)="registerInterestInAll()">REGISTER INTEREST IN ALL ({{ items.length }})</button>
+            <p class="drawer__footnote">Non-binding. No payment is taken.</p>
+        </footer>
+        <ng-template #emptyFooter>
+            <footer class="drawer__footer">
+                <a class="drawer__cta drawer__cta--link" routerLink="/" (click)="close()">EXPLORE THE COLLECTION</a>
+            </footer>
+        </ng-template>
+    </aside>
+</div>

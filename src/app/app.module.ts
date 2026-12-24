@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Inject, NgModule, PLATFORM_ID } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -8,6 +7,12 @@ import { filter } from 'rxjs/operators';
 
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
+import { ArtCursorComponent } from './core/components/art-cursor/art-cursor.component';
+import { EvolutionScrollDirective } from './core/components/home-page/evolution-scroll.directive';
+import { FlowVideoDirective } from './core/components/home-page/flow-video.directive';
+import { HeroVideoDirective } from './core/components/home-page/hero-video.directive';
+import { HeroPromptTypingDirective } from './core/components/home-page/hero-prompt-typing.directive';
+import { HomeMotionDirective } from './core/components/home-page/home-motion.directive';
 import { HomePageComponent } from './core/components/home-page/home-page.component';
 import { CoreModule } from './core/core.module';
 import { CustomRouteReuseStrategy } from './core/route-reuse-strategy';
@@ -16,7 +21,13 @@ import { SharedModule } from './shared/shared.module';
 @NgModule({
     declarations: [
         AppComponent,
+        ArtCursorComponent,
         HomePageComponent,
+        EvolutionScrollDirective,
+        HeroPromptTypingDirective,
+        HeroVideoDirective,
+        FlowVideoDirective,
+        HomeMotionDirective,
     ],
     imports: [
         BrowserModule,
@@ -44,7 +55,7 @@ export class AppModule {
     constructor(
         private router: Router,
         private urlSerializer: UrlSerializer,
-        @Inject(PLATFORM_ID) private platformId: any,
+        @Inject(PLATFORM_ID) private platformId: object,
         @Inject(DOCUMENT) private document?: Document,
     ) {
         if (isPlatformBrowser(this.platformId)) {

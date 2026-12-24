@@ -1,8 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpHeaders } from '@angular/common/http';
-import { FactoryProvider, Optional, PLATFORM_ID } from '@angular/core';
-import { makeStateKey, TransferState } from '@angular/platform-browser';
-import { ApolloClientOptions, ApolloLink, InMemoryCache } from '@apollo/client/core';
+import { FactoryProvider, Optional, PLATFORM_ID, makeStateKey, TransferState } from '@angular/core';
+import { ApolloClientOptions, ApolloLink, InMemoryCache, NormalizedCacheObject } from '@apollo/client/core';
 import { REQUEST } from '@nguniversal/express-engine/tokens';
 import { APOLLO_OPTIONS } from 'apollo-angular';
 import { HttpLink, Options } from 'apollo-angular/http';
@@ -10,9 +9,9 @@ import { Request } from 'express';
 
 import { environment } from '../../environments/environment';
 import possibleTypesResult from '../common/introspection-results';
+import { resolveShopApiUrl } from './shop-api-url';
 
-const STATE_KEY = makeStateKey<any>('apollo.state');
-let apolloCache: InMemoryCache;
+const STATE_KEY = makeStateKey<NormalizedCacheObject | null>('apollo.state');
 
 export const APOLLO_CLIENT_PROVIDER: FactoryProvider = {
     provide: APOLLO_OPTIONS,
@@ -20,11 +19,11 @@ export const APOLLO_CLIENT_PROVIDER: FactoryProvider = {
     deps: [HttpLink, PLATFORM_ID, TransferState, [new Optional(), REQUEST]],
 };
 
-function mergeFields(existing: any, incoming: any) {
+function mergeFields(existing: Readonly<Record<string, unknown>> | undefined, incoming: Readonly<Record<string, unknown>>) {
     return {...existing, ...incoming};
 }
 
-function relaceFields(existing: any, incoming: any) {
+function relaceFields<T>(existing: T | undefined, incoming: T) {
     return incoming;
 }
 
@@ -35,7 +34,7 @@ function logInterceptorData(on: boolean) {
 }
 
 if (typeof window !== 'undefined') {
-    (window as any).logInterceptorData = logInterceptorData;
+    (window as Window & { logInterceptorData?: typeof logInterceptorData }).logInterceptorData = logInterceptorData;
 }
 
 export function apolloOptionsFactory(
@@ -43,9 +42,9 @@ export function apolloOptionsFactory(
     platformId: object,
     transferState: TransferState,
     req?: Request,
-): ApolloClientOptions<any> {
+): ApolloClientOptions<NormalizedCacheObject> {
     const AUTH_TOKEN_KEY = 'auth_token';
-    apolloCache = new InMemoryCache({
+    const apolloCache = new InMemoryCache({
         possibleTypes: possibleTypesResult.possibleTypes,
         typePolicies: {
             Query: {
@@ -101,8 +100,10 @@ export function apolloOptionsFactory(
         },
     });
 
-    const {apiHost, apiPort, shopApiPath} = environment;
-    const uri = `${apiHost}:${apiPort}/${shopApiPath}`;
+    const isServer = !isPlatformBrowser(platformId);
+    const serverApiUrl = isServer && typeof process !== 'undefined' ? process.env?.['API_URL'] : undefined;
+    const uri = resolveShopApiUrl(environment, isServer, serverApiUrl);
+
     const options: Options = {
         uri,
         withCredentials: false,
@@ -133,22 +134,19 @@ export function apolloOptionsFactory(
         return forward(operation);
     });
 
-    const isBrowser = transferState.hasKey<any>(STATE_KEY);
-
-    if (isBrowser) {
-        const state = transferState.get<any>(STATE_KEY, null);
-        apolloCache.restore(state);
-    } else {
-        transferState.onSerialize(STATE_KEY, () => {
-            return apolloCache.extract();
-        });
-        // Reset apolloCache after extraction to avoid sharing between requests
-        apolloCache.reset();
+    if (isServer) {
+        transferState.onSerialize(STATE_KEY, () => apolloCache.extract());
+    } else if (transferState.hasKey(STATE_KEY)) {
+        const state = transferState.get(STATE_KEY, null);
+        if (state) {
+            apolloCache.restore(state);
+        }
+        transferState.remove(STATE_KEY);
     }
 
     return {
         cache: apolloCache,
-        ssrMode: true,
+        ssrMode: isServer,
         ssrForceFetchDelay: 500,
         link: ApolloLink.from([middleware, afterware, http]),
     };

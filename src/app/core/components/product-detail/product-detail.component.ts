@@ -1,117 +1,107 @@
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { of, Subscription } from 'rxjs';
-import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BehaviorSubject, combineLatest, of, Subscription } from 'rxjs';
+import { catchError, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 
 import {
-    AddToCartMutation,
-    AddToCartMutationVariables,
     GetProductDetailQuery,
     GetProductDetailQueryVariables,
     SearchCollectionProductsQuery,
-    SearchCollectionProductsQueryVariables
+    SearchCollectionProductsQueryVariables,
+    SearchProductsQuery,
+    SearchProductsQueryVariables,
+    RegisterPreOrderMutation,
+    RegisterPreOrderMutationVariables
 } from '../../../common/generated-types';
 import { notNullOrUndefined } from '../../../common/utils/not-null-or-undefined';
+import { FavouriteItem, FavouritesService } from '../../providers/favourites/favourites.service';
 import { DataService } from '../../providers/data/data.service';
-import { NotificationService } from '../../providers/notification/notification.service';
+import { PageLoadState, PageResponseService } from '../../providers/page-response.service';
 import { StateService } from '../../providers/state/state.service';
 
-import { ADD_TO_CART, GET_PRODUCT_DETAIL, SEARCH_COLLECTION_PRODUCTS } from './product-detail.graphql';
+import { SEARCH_PRODUCTS } from '../product-list/product-list.graphql';
+import { GET_PRODUCT_DETAIL, SEARCH_COLLECTION_PRODUCTS } from './product-detail.graphql';
+import { InterestFormComponent, InterestFormValue } from '../interest-form/interest-form.component';
 import { REGISTER_PREORDER } from './preorder.graphql';
-import { ActiveService } from '../../providers/active/active.service';
+import { interestEmailTheme } from '../../interest-email-theme';
+import { InterestResultComponent } from '../interest-result/interest-result.component';
 
 type Variant = NonNullable<GetProductDetailQuery['product']>['variants'][number];
 type Collection = NonNullable<GetProductDetailQuery['product']>['collections'][number];
-/** Available tabs for product detail page */
-type ProductTab = 'description' | 'additionalInfo';
 
-/** Purchase readiness options */
-interface PurchaseReadinessOption {
-    value: string;
+/** A single row of the "Specifications" block (dimensions, medium, year, shipping). */
+interface SpecRow {
     label: string;
+    value: string;
 }
 
-/** Preorder form data */
-interface PreorderFormData {
-    name: string;
-    email: string;
-    whatsapp: string;
-    purchaseReadiness: string;
-    comment: string;
-}
+type ProductLoadResult =
+    | { state: 'ready'; product: NonNullable<GetProductDetailQuery['product']> }
+    | { state: 'not-found' | 'error' };
 
 @Component({
     selector: 'hgart-product-detail',
     templateUrl: './product-detail.component.html',
-    styleUrls: ['./product-detail.component.scss'],
+    styleUrls: ['./product-detail.component.scss', './product-detail.mobile.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailComponent implements OnInit, OnDestroy {
 
     product: GetProductDetailQuery['product'];
+    pageState: PageLoadState = 'loading';
+    private reload = new BehaviorSubject<void>(undefined);
     
-    qtyInCart: { [id: string]: number; } = {};
     selectedVariant: Variant;
-    qty = 1;
+    variantOptionsOpen = false;
+    activeVariantIndex = 0;
+    private variantTypeahead = '';
+    private variantTypeaheadAt = 0;
     breadcrumbs: Collection['breadcrumbs'] | null = null;
-    inFlight = false;
 
-    /** Currently active tab */
-    activeTab: ProductTab = 'description';
-    
+    @ViewChild('variantSelector') private variantSelector?: ElementRef<HTMLElement>;
+
+    @ViewChildren('variantOption') private variantOptions: QueryList<ElementRef<HTMLElement>>;
+
+    /** The product's most relevant collection (see {@link getMostRelevantCollection}); its `name` is shown on the page. */
+    activeCollection: Collection | null = null;
+
     /** Video source URL for gallery hover effect */
     videoSource: string | null = null;
     
-    /** Preorder modal visibility */
-    isPreorderModalOpen = false;
-    
-    /** Preorder form data */
-    preorderForm: PreorderFormData = {
-        name: '',
-        email: '',
-        whatsapp: '',
-        purchaseReadiness: '',
-        comment: ''
-    };
-    
-    /** Purchase readiness dropdown options */
-    purchaseReadinessOptions: PurchaseReadinessOption[] = [
-        { value: 'ready', label: 'Ready to buy now' },
-        { value: 'soon', label: 'Planning to buy soon' },
-        { value: 'interested', label: 'Just interested' },
-        { value: 'gift', label: 'Looking for a gift' }
-    ];
-    
+    /** Whether the in-page interest form replaces the artwork view */
+    isInterestFormOpen = false;
+
     /** Form submission state */
     isSubmitting = false;
+
+    hasSubmittedInterest = false;
+
+    @ViewChild('interestResult', { static: true }) private interestResult: InterestResultComponent;
+
+    @ViewChild(InterestFormComponent) private interestForm?: InterestFormComponent;
 
     /** URL from which user navigated to this page */
     private referrerUrl: string | null = null;
 
-    @ViewChild('addedToCartTemplate', { static: true })
-    private addToCartTemplate: TemplateRef<unknown>;
-    private sub: Subscription;
+    @ViewChild('relatedRow')
+    private relatedRow?: ElementRef<HTMLElement>;
+
+    /** Other artworks from the same collection */
+    relatedProducts: SearchProductsQuery['search']['items'] = [];
+
+    private readonly sub = new Subscription();
 
     constructor(private dataService: DataService,
+        private favourites: FavouritesService,
         private stateService: StateService,
-        private notificationService: NotificationService,
-        private activeService: ActiveService,
         private route: ActivatedRoute,
         private router: Router,
-        private cDRef: ChangeDetectorRef) {
-        // Track current URL before navigating away - save it as potential referrer
-        this.router.events.pipe(
-            filter((event): event is NavigationEnd => event instanceof NavigationEnd)
-        ).subscribe((event) => {
-            const currentUrl = event.urlAfterRedirects;
-            
-            // If we're on a non-product page, save it as referrer
-            if (!currentUrl.startsWith('/product/')) {
-                this.stateService.setState('productPageReferrer', currentUrl);
-                console.log('Router: Saved non-product URL as referrer:', currentUrl);
-            }
-        });
+        private cDRef: ChangeDetectorRef,
+        private pageResponse: PageResponseService,
+        @Inject(DOCUMENT) private document: Document,
+        @Inject(PLATFORM_ID) private platformId: object) {
     }
 
     ngOnInit() {
@@ -122,54 +112,223 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
             filter(notNullOrUndefined),
         );
 
-        this.sub = productSlug$.pipe(
-            switchMap(slug => {
+        this.sub.add(combineLatest([productSlug$, this.reload]).pipe(
+            switchMap(([slug]) => {
+                this.pageState = 'loading';
+                this.product = undefined;
+                this.isInterestFormOpen = false;
+                this.variantOptionsOpen = false;
+                this.hasSubmittedInterest = false;
+                this.isSubmitting = false;
+                this.relatedProducts = [];
+                this.cDRef.markForCheck();
+
                 return this.dataService.query<GetProductDetailQuery, GetProductDetailQueryVariables>(GET_PRODUCT_DETAIL, {
                     slug,
-                });
+                }).pipe(
+                    map((data): ProductLoadResult => data.product
+                        ? { state: 'ready', product: data.product }
+                        : { state: 'not-found' }),
+                    catchError(() => of<ProductLoadResult>({ state: 'error' })),
+                );
             }),
-            map(data => data.product),
-            filter(notNullOrUndefined),
             withLatestFrom(lastCollectionSlug$, this.stateService.select(state => state.productPageReferrer)),
-
-        ).subscribe(([product, lastCollectionSlug, savedReferrer]) => {
+        ).subscribe(([result, lastCollectionSlug, savedReferrer]) => {
+            this.pageState = result.state;
+            this.pageResponse.setStatus(result.state === 'not-found' ? 404 : result.state === 'error' ? 503 : 200);
+            if (result.state !== 'ready') {
+                this.cDRef.markForCheck();
+                return;
+            }
+            const product = result.product;
             this.product = product;
-            
+
             this.selectedVariant = product.variants[0];
 
-            console.log('=== REFERRER DEBUG ===');
-            console.log('Saved referrer from Router tracking:', savedReferrer);
-            console.log('Product slug:', product.slug);
-            
             // Use saved referrer from Router tracking or fallback to collection
             if (savedReferrer) {
                 this.referrerUrl = savedReferrer || '/';
-                console.log('✓ Using saved referrer from Router');
+                // console.log('✓ Using saved referrer from Router');
             } else {
                 this.referrerUrl = `/category/${product.collections[0]?.slug}`;
-                console.log('✓ Using fallback (collection page)');
+                // console.log('✓ Using fallback (collection page)');
             }
+
             
-            console.log('Final referrer URL:', this.referrerUrl);
-            console.log('=== END DEBUG ===');
-            
-            // Extract video source from variant's featuredAsset if it's a video file
             this.videoSource = this.extractVideoSource(product);
 
             const collection = this.getMostRelevantCollection(product.collections, lastCollectionSlug);
 
+            this.activeCollection = collection ?? null;
             this.breadcrumbs = collection ? collection.breadcrumbs : [];
 
+            this.loadRelatedProducts(product.id, collection?.id);
+
+            this.openInterestFromQuery();
+
             this.cDRef.markForCheck();
-        });
+        }));
 
-        this.activeService.activeOrder$.subscribe(order => {
-            
-            this.qtyInCart = {};
+        this.sub.add(this.route.queryParamMap.pipe(
+            filter(params => params.has('interest') && !!this.product),
+        ).subscribe(() => {
+            this.openInterestFromQuery();
+            this.cDRef.markForCheck();
+        }));
 
-            for (const line of order?.lines ?? []) {
-                this.qtyInCart[line.productVariant.id] = line.quantity;
+    }
+
+    retryLoad(): void {
+        this.reload.next();
+    }
+
+    toggleVariantOptions(): void {
+        if (this.variantOptionsOpen) {
+            this.variantOptionsOpen = false;
+            return;
+        }
+
+        this.openVariantOptions();
+    }
+
+    private openVariantOptions(): void {
+        this.activeVariantIndex = Math.max(0, this.product?.variants.indexOf(this.selectedVariant) ?? 0);
+        this.variantTypeahead = '';
+        this.variantOptionsOpen = true;
+    }
+
+    selectVariant(variant: Variant): void {
+        this.selectedVariant = variant;
+        this.variantOptionsOpen = false;
+    }
+
+    onVariantKeydown(event: KeyboardEvent): void {
+        const variants = this.product?.variants;
+        if (!variants?.length) {
+            return;
+        }
+
+        if (event.key === 'Tab') {
+            this.variantOptionsOpen = false;
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            if (this.variantOptionsOpen) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.variantOptionsOpen = false;
             }
+            return;
+        }
+
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (this.variantOptionsOpen) {
+                this.selectVariant(variants[this.activeVariantIndex]);
+            } else {
+                this.openVariantOptions();
+            }
+            return;
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            } else {
+                const delta = event.key === 'ArrowDown' ? 1 : -1;
+                this.activeVariantIndex = Math.max(0, Math.min(variants.length - 1, this.activeVariantIndex + delta));
+                this.scrollActiveVariantIntoView();
+            }
+            return;
+        }
+
+        if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            }
+            this.activeVariantIndex = event.key === 'Home' ? 0 : variants.length - 1;
+            this.scrollActiveVariantIntoView();
+            return;
+        }
+
+        if (event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            if (!this.variantOptionsOpen) {
+                this.openVariantOptions();
+            }
+            const now = Date.now();
+            this.variantTypeahead = (now - this.variantTypeaheadAt > 700 ? '' : this.variantTypeahead) + event.key.toLocaleLowerCase();
+            this.variantTypeaheadAt = now;
+            const index = variants.findIndex(variant => variant.name.toLocaleLowerCase().startsWith(this.variantTypeahead));
+            if (index !== -1) {
+                this.activeVariantIndex = index;
+                this.scrollActiveVariantIntoView();
+            }
+        }
+    }
+
+    private scrollActiveVariantIntoView(): void {
+        this.cDRef.detectChanges();
+        this.variantOptions.get(this.activeVariantIndex)?.nativeElement.scrollIntoView({ block: 'nearest' });
+    }
+
+    onVariantFocusOut(event: FocusEvent): void {
+        if (event.relatedTarget instanceof Node && !this.variantSelector?.nativeElement.contains(event.relatedTarget)) {
+            this.variantOptionsOpen = false;
+        }
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+        if (this.variantOptionsOpen && event.target instanceof Node && !this.variantSelector?.nativeElement.contains(event.target)) {
+            this.variantOptionsOpen = false;
+            this.cDRef.markForCheck();
+        }
+    }
+
+    /** Item stored in the guest favourites for the current artwork. */
+    get favouriteItem(): FavouriteItem | null {
+        if (!this.product) {
+            return null;
+        }
+
+        return {
+            id: this.product.id,
+            slug: this.product.slug,
+            name: this.product.name,
+            image: this.product.featuredAsset?.preview ?? null,
+            collection: this.collectionName,
+        };
+    }
+
+    get collectionName(): string {
+        return this.activeCollection?.name ?? '';
+    }
+
+    trackByProductId(index: number, item: SearchProductsQuery['search']['items'][number]) {
+        return item.productId;
+    }
+
+    scrollRelated(direction: 1 | -1): void {
+        const row = this.relatedRow?.nativeElement;
+        if (row) {
+            row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: 'smooth' });
+        }
+    }
+
+    private loadRelatedProducts(productId: string, collectionId?: string): void {
+        this.relatedProducts = [];
+        if (!collectionId) {
+            return;
+        }
+        this.dataService.query<SearchProductsQuery, SearchProductsQueryVariables>(SEARCH_PRODUCTS, {
+            input: { collectionId, groupByProduct: true, take: 12 },
+        }).pipe(take(1)).subscribe(data => {
+            this.relatedProducts = data.search.items.filter(item => item.productId !== productId);
+            this.cDRef.markForCheck();
         });
     }
 
@@ -299,91 +458,37 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         })[0];
     }
 
-    /**
-     * Sets the active tab.
-     * @param tab - Tab to activate
-     */
-    setActiveTab(tab: ProductTab): void {
-        this.activeTab = tab;
+    /** Rows for the "Specifications" block (dimensions, medium, year, shipping); empty values are omitted. */
+    get specRows(): SpecRow[] {
+        const cf = this.product?.customFields;
+        if (!cf) {
+            return [];
+        }
+
+        return (
+            [
+                { label: 'Dimensions', value: cf.dimensions },
+                { label: 'Technique', value: cf.medium },
+                { label: 'Year', value: cf.year },
+                { label: 'Shipping', value: cf.shipping },
+            ] as { label: string; value: string | null | undefined }[]
+        ).filter((row): row is SpecRow => !!row.value);
     }
 
-    /**
-     * Returns the additional info content with priority:
-     * variant's additionalInfo > product's additionalInfo.
-     * @returns Additional info HTML content or null
-     */
-    getAdditionalInfo(): string | null {
-        const variantInfo = this.selectedVariant?.customFields?.additionalInfo;
-        const productInfo = this.product?.customFields?.additionalInfo;
-        return variantInfo || productInfo || null;
-    }
-
-    /**
-     * Checks if additional info is available for current product/variant.
-     * @returns True if additional info exists
-     */
-    hasAdditionalInfo(): boolean {
-        return !!this.getAdditionalInfo();
-    }
-
-    addToCart(variant: Variant, qty: number) {
-        this.inFlight = true;
-        this.dataService.mutate<AddToCartMutation, AddToCartMutationVariables>(ADD_TO_CART, {
-            variantId: variant.id,
-            qty,
-        }).subscribe(({ addItemToOrder }) => {
-            this.inFlight = false;
-            switch (addItemToOrder.__typename) {
-                case 'Order':
-                    this.stateService.setState('activeOrderId', addItemToOrder ? addItemToOrder.id : null);
-                    if (variant) {
-                        this.notificationService.notify({
-                            title: 'Added to cart',
-                            type: 'info',
-                            duration: 3000,
-                            templateRef: this.addToCartTemplate,
-                            templateContext: {
-                                variant,
-                                quantity: qty,
-                            },
-                        }).subscribe();
-                    }
-                    break;
-                case 'OrderModificationError':
-                case 'OrderLimitError':
-                case 'NegativeQuantityError':
-                case 'InsufficientStockError':
-                    this.notificationService.error(addItemToOrder.message).subscribe();
-                    break;
-            }
-
-        });
-    }
-
-    viewCartFromNotification(closeFn: () => void) {
-        this.stateService.setState('cartDrawerOpen', true);
-        closeFn();
-    }
-
-    /**
-     * Extracts video source URL from product's variant assets.
-     * Looks for video files in variant's featuredAsset.
-     * @param product - Product data
-     * @returns Video source URL or null
-     */
     private extractVideoSource(product: GetProductDetailQuery['product']): string | null {
-        if (!product?.variants?.length) {
+        if (!product || !isPlatformBrowser(this.platformId)) {
             return null;
         }
-        
-        // Check first variant's featuredAsset for video
-        const firstVariant = product.variants[0];
-        const source = firstVariant?.featuredAsset?.source;
-        
+
+        const mobile = this.document.defaultView?.matchMedia('(max-width: 1023px)').matches;
+        const source = (mobile ? product.customFields?.assetVideoMobile?.source : null)
+            || product.customFields?.assetVideoFull?.source
+            || product.variants[0]?.featuredAsset?.source;
+
         if (source && this.isVideoFile(source)) {
             return source;
         }
-        
+
         return null;
     }
 
@@ -398,98 +503,89 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         return videoExtensions.some(ext => lowerSource.includes(ext));
     }
 
-    /**
-     * Opens the preorder modal.
-     */
-    openPreorderModal(): void {
-        this.isPreorderModalOpen = true;
-        // Prevent body scroll when modal is open
-        document.body.style.overflow = 'hidden';
-    }
-
-    /**
-     * Closes the preorder modal and resets form.
-     */
-    closePreorderModal(): void {
-        this.isPreorderModalOpen = false;
-        document.body.style.overflow = '';
-        this.resetPreorderForm();
-    }
-
-    /**
-     * Resets the preorder form to initial state.
-     */
-    private resetPreorderForm(): void {
-        this.preorderForm = {
-            name: '',
-            email: '',
-            whatsapp: '',
-            purchaseReadiness: '',
-            comment: ''
-        };
-    }
-
-    /**
-     * Validates the preorder form.
-     * @returns True if form is valid
-     */
-    isPreorderFormValid(): boolean {
-        return !!(this.preorderForm.name.trim() && this.preorderForm.email.trim());
-    }
-
-    /**
-     * Submits the preorder form.
-     */
-    submitPreorder(): void {
-        if (!this.isPreorderFormValid() || this.isSubmitting) return;
-        
-        this.isSubmitting = true;
-
-        // Send preorder to Vendure backend
-        this.dataService.mutate(REGISTER_PREORDER, {
-            productId: this.product?.id,
-            variantId: this.selectedVariant?.id,
-            customerName: this.preorderForm.name,
-            customerEmail: this.preorderForm.email,
-            whatsapp: this.preorderForm.whatsapp || null,
-            purchaseReadiness: this.preorderForm.purchaseReadiness || null,
-            comment: this.preorderForm.comment || null,
-        }).subscribe({
-            next: () => {
-                this.isSubmitting = false;
-                this.closePreorderModal();
-                this.notificationService.notify({
-                    title: 'Interest Registered',
-                    type: 'info',
-                    duration: 5000,
-                }).subscribe();
-            },
-            error: (error) => {
-                this.isSubmitting = false;
-                console.error('Preorder submission failed:', error);
-                this.notificationService.error('Failed to register interest. Please try again.').subscribe();
-            }
-        });
-    }
-
-    /**
-     * Handles click on modal backdrop to close modal.
-     * @param event - Click event
-     */
-    onModalBackdropClick(event: MouseEvent): void {
-        if ((event.target as HTMLElement).classList.contains('preorder-modal-overlay')) {
-            this.closePreorderModal();
+    /** Opens the interest form when arriving from the Saved drawer (?interest=1). */
+    private openInterestFromQuery(): void {
+        if (!this.route.snapshot.queryParamMap.has('interest') || this.isInterestFormOpen) {
+            return;
         }
+
+        this.openInterestForm();
+        this.router.navigate([], { queryParams: { interest: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+
+    /** Opens the in-page interest form. */
+    openInterestForm(): void {
+        this.variantOptionsOpen = false;
+        this.isInterestFormOpen = true;
+
+        if (isPlatformBrowser(this.platformId)) {
+            window.scrollTo({ top: 0 });
+        }
+
+        this.cDRef.markForCheck();
+    }
+
+    /** Returns to the artwork view and resets the form. */
+    closeInterestForm(): void {
+        this.isInterestFormOpen = false;
+
+        if (isPlatformBrowser(this.platformId)) {
+            window.scrollTo({ top: 0 });
+        }
+
+        this.cDRef.markForCheck();
+    }
+
+    /** Sends the interest request for this artwork. */
+    submitPreorder(value: InterestFormValue): void {
+        if (this.isSubmitting || this.hasSubmittedInterest || !this.product) {
+            return;
+        }
+
+        this.isSubmitting = true;
+        const productId = this.product.id;
+
+        this.sub.add(this.dataService.mutate<RegisterPreOrderMutation, RegisterPreOrderMutationVariables>(REGISTER_PREORDER, {
+            productId: this.product.id,
+            variantId: this.selectedVariant?.id,
+            customerName: value.name,
+            customerEmail: value.email,
+            comment: value.details || undefined,
+            emailTheme: interestEmailTheme(this.document),
+        }).pipe(take(1)).subscribe({
+            next: result => {
+                if (this.product?.id !== productId) {
+                    return;
+                }
+
+                this.isSubmitting = false;
+                this.hasSubmittedInterest = result?.registerPreOrder?.success === true;
+                if (this.hasSubmittedInterest) {
+                    this.interestForm?.reset();
+                    this.favourites.remove(this.product.slug);
+                }
+
+                this.cDRef.detectChanges();
+                this.interestResult.show(this.hasSubmittedInterest, this.hasSubmittedInterest
+                    ? 'Thank you for your interest. Your enquiry has been registered. Helena will be in touch personally. If you do not receive your confirmation email, please check your spam folder.'
+                    : 'Your interest could not be registered. Please check your details and try again later.');
+            },
+            error: () => {
+                if (this.product?.id !== productId) {
+                    return;
+                }
+
+                this.isSubmitting = false;
+                this.cDRef.detectChanges();
+                this.interestResult.show(false, 'We could not confirm your interest registration. Your details have been kept. Please check your email before retrying, or contact the studio.');
+            }
+        }));
     }
 
     ngOnDestroy() {
-        if (this.sub) {
-            this.sub.unsubscribe();
-        // Note: We don't clear productPageReferrer here to preserve it for next/previous navigation
-            this.referrerUrl = null;
-        }
-        // Ensure body scroll is restored
-        document.body.style.overflow = '';
+        this.sub.unsubscribe();
+        // Preserve productPageReferrer in shared state for next/previous artwork navigation.
+        this.referrerUrl = null;
     }
 
 }

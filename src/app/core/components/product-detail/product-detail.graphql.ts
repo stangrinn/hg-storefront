@@ -1,7 +1,7 @@
 import { gql } from 'apollo-angular';
 
 
-import { ASSET_FRAGMENT, CART_FRAGMENT, ERROR_RESULT_FRAGMENT } from '../../../common/graphql/fragments.graphql';
+import { ASSET_FRAGMENT } from '../../../common/graphql/fragments.graphql';
 
 export const GET_PRODUCT_DETAIL = gql`
     query GetProductDetail($slug: String!) {
@@ -12,7 +12,16 @@ export const GET_PRODUCT_DETAIL = gql`
             description
             customFields {
                 additionalInfo
-                artCollectionName
+                dimensions
+                medium
+                year
+                shipping
+                assetVideoFull {
+                    source
+                }
+                assetVideoMobile {
+                    source
+                }
             }
             variants {
                 id
@@ -40,6 +49,7 @@ export const GET_PRODUCT_DETAIL = gql`
             collections {
                 id
                 slug
+                name
                 breadcrumbs {
                     id
                     name
@@ -49,22 +59,6 @@ export const GET_PRODUCT_DETAIL = gql`
         }
     }
     ${ASSET_FRAGMENT}
-`;
-
-export const ADD_TO_CART = gql`
-    mutation AddToCart($variantId: ID!, $qty: Int!) {
-        addItemToOrder(productVariantId: $variantId, quantity: $qty) {
-            ...Cart
-            ...ErrorResult
-            ...on InsufficientStockError {
-                order {
-                    ...Cart
-                }
-            }
-        }
-    }
-    ${CART_FRAGMENT}
-    ${ERROR_RESULT_FRAGMENT}
 `;
 
 export const SEARCH_COLLECTION_PRODUCTS = gql`

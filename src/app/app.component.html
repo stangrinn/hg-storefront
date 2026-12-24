@@ -1,30 +1,37 @@
-<hgart-layout>
-    <hgart-layout-header>
-        <div class="content-holder">
-            <div class="content-holder-items">
-                <hgart-mobile-menu-toggle class="mb-[26px]"></hgart-mobile-menu-toggle>
+<hgart-art-cursor></hgart-art-cursor>
 
-                <div class="w-[250px]">
-                    <a [routerLink]="['/']" class="logo-link">
-                        <img alt="Helena Grinshpun ARt" class="w-[280px]" src="assets/logo.png">
-                    </a>
-                </div>
+<hgart-layout [class.theme-light]="!isDarkTheme" [class.layout--home]="isHomePage$ | async" [class.layout--collection]="isCollectionPage$ | async" [class.layout--product]="isProductPage$ | async" [class.layout--secondary]="isSecondaryPage$ | async" [class.layout--compact-header]="!(isProductPage$ | async)">
+    <hgart-layout-header class="site-header">
+        <div class="site-header__ceiling" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+        </div>
 
-                <!-- <div class="content-holder-centered">
-                    <hgart-cart-toggle (toggle)="openCartDrawer()"></hgart-cart-toggle>
+        <hgart-mobile-menu-toggle class="site-header__menu" [collectionStyle]="isSecondaryPage$ | async"></hgart-mobile-menu-toggle>
 
-                    <hgart-account-link class=""></hgart-account-link>
-                </div> -->
-            </div>
+        <a [routerLink]="['/']" class="site-header__logo" aria-label="Helena Grinshpun Art home">
+            <picture>
+                <source *ngIf="!(isProductPage$ | async)" media="(max-width: 1023px)" srcset="assets/header/logo-mobile.svg">
+                <img alt="" src="assets/header/logo-mark.svg">
+            </picture>
+            <span class="site-header__identity">HELENA GRINSHPUN ART</span>
+            <span class="site-header__identity site-header__identity--compact">HG art</span>
+        </a>
 
-            <div class="dashed"> </div>
+        <div class="site-header__utilities">
+            <hgart-theme-toggle class="site-header__theme" [isDarkTheme]="isDarkTheme"
+                (themeChanged)="toggleTheme()"></hgart-theme-toggle>
 
+            <hgart-saved-toggle [count]="favouritesCount$ | async" [collectionStyle]="isSecondaryPage$ | async" (opened)="openCartDrawer()"></hgart-saved-toggle>
         </div>
     </hgart-layout-header>
 
-    <hgart-collections-menu-mobile [visible]="mobileNavVisible$ | async" class="z-10"></hgart-collections-menu-mobile>
+    <button *ngIf="mobileNavVisible$ | async" class="menu-backdrop" type="button"
+        aria-label="Close collections menu" (click)="collectionsMenu.close()"></button>
 
-    <hgart-cart-drawer (drawerClosed)="closeCartDrawer()" [visible]="cartDrawerVisible$ | async"></hgart-cart-drawer>
+    <hgart-collections-menu-mobile #collectionsMenu [visible]="mobileNavVisible$ | async" [showThemeControl]="true"
+        [isDarkTheme]="isDarkTheme" (themeChanged)="toggleTheme()" class="z-10"></hgart-collections-menu-mobile>
+
+    <hgart-favourites-drawer (drawerClosed)="closeCartDrawer()" [visible]="cartDrawerVisible$ | async"></hgart-favourites-drawer>
 
     <div style="flex: 1;" [@fadeAnimation]="getRouteAnimationData()">
         <hgart-home-page *ngIf="isHomePage$ | async; else main" style="flex: 1;"></hgart-home-page>
@@ -35,64 +42,44 @@
     </div>
 
     <hgart-layout-footer>
-        <footer aria-labelledby="footer-heading" class="border-t mt-[80px]">
+        <footer aria-labelledby="footer-heading" class="site-footer">
             <h2 class="sr-only" id="footer-heading">Footer</h2>
-
-            <div class="pl-[24px] pr-[24px]">
-                <div class="footer-wrapper footer-grid">
-                    <!-- Left column -->
-                    <div class="footer-left">
-                        <!-- <h3 class="text-sm font-semibold  tracking-wider uppercase">
-                            HELENA GRINSHPUN ART
-                        </h3> -->
-
-                        <!-- Calligraphic slogan matching the design mockup -->
-                        <p class="slogan text-gray-700">Dreams transformed into reality with AI + AR</p>
-
-                        <div class="footer-bottom mt-8 ">
-
-                            <div class="flex gap-1">
-                                <a href="https://www.instagram.com/helena_grinshpun/" target="_blank"
-                                    class="text-xs text-gray-600 font-semibold">INSTA</a>
-                                <a href="https://www.facebook.com/h.grinshpun" target="_blank"
-                                    class="text-xs text-gray-600 font-semibold">FB</a>
-                            </div>
-
-                            <div class="footer-bottom">
-                                <span class="text-xs text-gray-600 font-medium">©2025 HELENA GRINSHPUN ART. ALL RIGHTS
-                                    RESERVED.</span>
-                            </div>
-                        </div>
+            <div class="site-footer__top">
+                <div class="site-footer__identity">
+                    <p class="site-footer__identity-label">Helena Grinshpun Art</p>
+                    <p class="site-footer__slogan">Emotional art</p>
+                </div>
+                <nav class="site-footer__links" aria-label="Useful links">
+                    <div class="site-footer__nav">
+                        <a [routerLink]="['/contact']">contact us</a>
+                        <a [routerLink]="['/support']">faq</a>
+                        <a [routerLink]="['/privacy-policy']">Privacy Policy</a>
+                        <a [routerLink]="['/terms']">terms &amp; conditions</a>
                     </div>
-
-                    <!-- Middle column (with left divider) -->
-                    <div class="border-l footer-center">
-                        <h3 class="text-sm font-semibold tracking-wider uppercase">
-                            USEFUL LINKS
-                        </h3>
-                        <div>
-                            <div><a [routerLink]="['/support']">SUPPORT AND FAQ</a></div>
-                            <div><a [routerLink]="['/privacy-policy']">PRIVACY POLICY</a></div>
-                        </div>
+                    <a class="site-footer__email" href="mailto:hello@helenagrinshpun.art">hello@helenagrinshpun.art</a>
+                </nav>
+                <div class="site-footer__app">
+                    <div class="site-footer__app-qr" aria-hidden="true">
+                        <img src="assets/icons/app-qr-placeholder.svg" alt="" width="96" height="96">
                     </div>
-
-                    <!-- Right column (with left divider) -->
-                    <div class="border-l footer-right">
-                        <h3 class="text-sm font-semibold  tracking-wider uppercase">
-                            CONTACT
-                        </h3>
-
-                        <div>
-                            <div>
-                                <a [routerLink]="['/about']">ABOUT ME</a>
-                            </div>
-                            <div>
-                                <a href="mailto:hello@helenagrinshpun.art" class="text-base inline-block">HELLO
-                                    HELENAGRINSHPUN.ART</a>
-                            </div>
-                        </div>
+                    <div class="site-footer__app-copy site-footer__app-copy--full">
+                        <p class="site-footer__app-label">Get the app</p>
+                        <p class="site-footer__app-title">Scan to bring<br>the art to life</p>
+                        <a class="site-footer__app-link" href="https://helenagrinshpun.art/app" target="_blank">Download for iPhone ↗</a>
+                    </div>
+                    <div class="site-footer__app-copy site-footer__app-copy--compact">
+                        <p class="site-footer__app-label">Get the app</p>
+                        <p class="site-footer__app-title">Bring the art to life</p>
+                        <a class="site-footer__app-button" href="https://helenagrinshpun.art/app" target="_blank">Download the app</a>
                     </div>
                 </div>
+            </div>
+            <div class="site-footer__divider" aria-hidden="true"></div>
+            <div class="site-footer__bottom">
+                <div class="site-footer__social">
+                    <a href="https://www.instagram.com/helena_grinshpun/" target="_blank">insta</a>
+                </div>
+                <p class="site-footer__copyright">© 2026 Helena Grinshpun Art. All rights reserved.</p>
             </div>
         </footer>
     </hgart-layout-footer>

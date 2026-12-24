@@ -9,6 +9,7 @@ export const REGISTER_PREORDER = gql`
         $whatsapp: String
         $purchaseReadiness: String
         $comment: String
+        $emailTheme: InterestEmailTheme
     ) {
         registerPreOrder(
             productId: $productId
@@ -18,16 +19,9 @@ export const REGISTER_PREORDER = gql`
             whatsapp: $whatsapp
             purchaseReadiness: $purchaseReadiness
             comment: $comment
+            emailTheme: $emailTheme
         ) {
-            id
-            code
-            state
-            createdAt
-            customer {
-                firstName
-                lastName
-                emailAddress
-            }
+            success
         }
     }
 `;

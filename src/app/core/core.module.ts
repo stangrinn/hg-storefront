@@ -13,8 +13,15 @@ import { APOLLO_CLIENT_PROVIDER } from './apollo-client-provider';
 import { AboutMeComponent } from './components/about-me/about-me.component';
 import { AccountLinkComponent } from './components/account-link/account-link.component';
 import { AssetGalleryComponent } from './components/asset-gallery/asset-gallery.component';
-import { CartDrawerComponent } from './components/cart-drawer/cart-drawer.component';
-import { CartToggleComponent } from './components/cart-toggle/cart-toggle.component';
+import { GalleryViewerComponent } from './components/gallery-viewer/gallery-viewer.component';
+import { VideoEndCardComponent } from './components/video-end-card/video-end-card.component';
+import { VideoTeaserDirective } from './components/video-end-card/video-teaser.directive';
+import { FavouriteToggleComponent } from './components/favourite-toggle/favourite-toggle.component';
+import { InterestFormComponent } from './components/interest-form/interest-form.component';
+import { InterestPageComponent } from './components/interest-page/interest-page.component';
+import { InterestResultComponent } from './components/interest-result/interest-result.component';
+import { FavouritesDrawerComponent } from './components/favourites-drawer/favourites-drawer.component';
+import { SavedToggleComponent } from './components/saved-toggle/saved-toggle.component';
 import { CollectionBreadcrumbsComponent } from './components/collection-breadcrumbs/collection-breadcrumbs.component';
 import { CollectionsMenuMobileComponent } from './components/collections-menu-mobile/collections-menu-mobile.component';
 import { CollectionsMenuComponent } from './components/collections-menu/collections-menu.component';
@@ -26,8 +33,11 @@ import { PrivacyPolicyComponent } from './components/privacy-policy/privacy-poli
 import { ProductCardComponent } from './components/product-card/product-card.component';
 import { ProductDetailComponent } from './components/product-detail/product-detail.component';
 import { ProductListControlsComponent } from './components/product-list-controls/product-list-controls.component';
+import { PageStateComponent } from './components/page-state/page-state.component';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductSearchBarComponent } from './components/product-search-bar/product-search-bar.component';
+import { ContactComponent } from './components/contact/contact.component';
+import { TermsComponent } from './components/terms/terms.component';
 import { SupportComponent } from './components/support/support.component';
 import { TopReviewsComponent } from './components/top-reviews/top-reviews.component';
 import { buildIconLibrary } from './icon-library';
@@ -35,13 +45,14 @@ import { DefaultInterceptor } from './providers/data/interceptor';
 
 const CORE_COMPONENTS = [
     ProductListComponent,
+    PageStateComponent,
     ProductDetailComponent,
     AboutMeComponent,
     SupportComponent,
+    ContactComponent,
+    TermsComponent,
     PrivacyPolicyComponent,
-    CartToggleComponent,
     AccountLinkComponent,
-    CartDrawerComponent,
     LayoutComponent,
     LayoutHeaderComponent,
     LayoutFooterComponent,
@@ -53,6 +64,15 @@ const CORE_COMPONENTS = [
     ProductListControlsComponent,
     ProductSearchBarComponent,
     AssetGalleryComponent,
+    GalleryViewerComponent,
+    VideoEndCardComponent,
+    VideoTeaserDirective,
+    FavouriteToggleComponent,
+    FavouritesDrawerComponent,
+    SavedToggleComponent,
+    InterestFormComponent,
+    InterestPageComponent,
+    InterestResultComponent,
 ];
 
 @NgModule({

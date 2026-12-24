@@ -1,52 +1,538 @@
-<div class="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <ng-container *ngIf="collectionsWithProducts$ | async as collections; else loading">
-        <ng-container *ngFor="let item of collections">
-            <!-- Collection Section -->
-            <section class="mb-16 last:mb-0">
-                <!-- Collection Title -->
-                <div class="text-center mb-8">
-                    <h2 class="text-3xl sm:text-4xl text-gray-900 uppercase mb-2 tracking-[2px] font-semibold">
-                        {{ item.collection.name }}
-                    </h2>
-                    <p class="text-sm text-gray-500 uppercase tracking-wider">
-                        Limited to {{ item.products.length }} items · Printed on fine art paper or canvas
+<main class="home" hgartHomeMotion>
+    <section class="hero" aria-labelledby="hero-title" hgartHeroPromptTyping>
+        <div class="hero__wall">
+            <div class="hero__art hero__art--small" hgartHeroVideo>
+                <video class="hero__video" src="assets/home/hero-call-loop.mp4"
+                    poster="assets/home/hero-call-poster.webp" preload="metadata" autoplay muted playsinline loop aria-hidden="true"></video>
+                <span aria-hidden="true" class="hero__prompt" data-prompt="fullness" data-typing-speed="7">{{ heroPrompts.fullness }}</span>
+            </div>
+            <div class="hero__art hero__art--medium" hgartHeroVideo>
+                <video class="hero__video" src="assets/home/hero-awakening-loop.mp4"
+                    poster="assets/home/hero-awakening-poster.webp" preload="metadata" autoplay muted playsinline loop aria-hidden="true"></video>
+                <span aria-hidden="true" class="hero__prompt hero__prompt--desktop" data-prompt="awakening" data-typing-speed="10">{{ heroPrompts.awakening }}</span>
+            </div>
+            <div class="hero__art hero__art--large" hgartHeroVideo>
+                <video class="hero__video" src="assets/home/hero-center-loop.mp4"
+                    poster="assets/home/hero-center-poster.webp" preload="metadata" autoplay muted playsinline loop aria-hidden="true"></video>
+            </div>
+            <div class="hero__art hero__art--medium" hgartHeroVideo>
+                <video class="hero__video" src="assets/home/hero-waiting-loop.mp4"
+                    poster="assets/home/hero-waiting-poster.webp" preload="metadata" autoplay muted playsinline loop aria-hidden="true"></video>
+                <span aria-hidden="true" class="hero__prompt hero__prompt--tablet" data-prompt="waiting" data-typing-speed="8">{{ heroPrompts.waiting }}</span>
+            </div>
+            <div class="hero__art hero__art--small" hgartHeroVideo>
+                <video class="hero__video" src="assets/home/hero-fullness-loop.mp4"
+                    poster="assets/home/hero-fullness-poster.webp" preload="metadata" autoplay muted playsinline loop aria-hidden="true"></video>
+                <span aria-hidden="true" class="hero__prompt" data-prompt="fullness" data-typing-speed="6">{{ heroPrompts.fullness }}</span>
+            </div>
+        </div>
+
+        <div class="hero__caption">
+            <div class="hero__title-group">
+                <span class="eyebrow eyebrow--vertical">NEW · 2026</span>
+                <h1 id="hero-title">
+                    Enter the other<br />
+                    world
+                </h1>
+            </div>
+            <div class="hero__meta">
+                <div>
+                    <span class="eyebrow">Surreal metamorphosis</span>
+                    <p>Point your camera — and watch them come alive.</p>
+                </div>
+                <a
+                    *ngIf="primaryCollection$ | async as collection"
+                    class="outline-button"
+                    [routerLink]="['/category', collection.slug]"
+                >
+                    Explore the collection <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section
+        class="section section--steps" hgartFlowVideo
+        aria-labelledby="flow-title"
+    >
+        <header class="section-heading">
+            <h2 id="flow-title">Designed to Flow.</h2>
+            <p>A character doesn't have to stay inside a frame.</p>
+            <img
+                class="desktop-ornament"
+                src="assets/home/flourish.svg"
+                alt=""
+            />
+            <img
+                class="mobile-only heading-ornament"
+                src="assets/home/mobile-heading-ornament.svg"
+                alt=""
+            />
+            <img
+                class="tablet-only heading-ornament"
+                src="assets/home/tablet-heading-ornament.svg"
+                alt=""
+            />
+        </header>
+
+        <div class="steps-grid">
+            <article class="step-card">
+                <span class="step-card__number">I</span>
+                <h3>Place the artwork</h3>
+                <p>
+                    Position your chosen piece within the gallery space,
+                    vertically on the wall.
+                </p>
+                <div class="step-card__image step-card__image--place">
+                    <picture>
+                        <source
+                            media="(min-width: 1024px) and (max-width: 1919px)"
+                            srcset="assets/home/figma-frame71.png"
+                        />
+                        <source
+                            media="(max-width: 1023px)"
+                            srcset="assets/home/figma-frame71.png"
+                        />
+                        <img
+                            src="assets/home/step-place-artwork.png"
+                            alt="Artwork displayed in a gallery space"
+                        />
+                    </picture>
+                </div>
+                <footer>
+                    <img src="assets/home/brush-line.svg" alt="" /><span
+                        >Step one</span
+                    >
+                </footer>
+            </article>
+            <article class="step-card">
+                <span class="step-card__number">II</span>
+                <h3>Engage the iPhone</h3>
+                <p>
+                    Activate the HG Art application and direct your attention
+                    toward the artwork, establishing a digital connection.
+                </p>
+                <div class="step-card__image step-card__image--engage">
+                    <img
+                        class="desktop-only"
+                        src="assets/home/figma-engage-overlay.png"
+                        alt="Visitors using their phones with an artwork"
+                    />
+                    <div class="mobile-only step-scene step-scene--engage">
+                        <div class="step-scene__gallery">
+                            <img
+                                class="step-scene__overlay"
+                                src="assets/home/figma-engage-overlay.png"
+                                alt="Visitors using their phones with an artwork"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <footer>
+                    <img src="assets/home/brush-line.svg" alt="" /><span
+                        >Step two</span
+                    >
+                </footer>
+            </article>
+            <article class="step-card">
+                <span class="step-card__number">III</span>
+                <h3>Enter the world</h3>
+                <p>Experience art in an entirely new dimension.</p>
+                <div class="step-card__image step-card__image--phone">
+                    <video class="desktop-only" data-flow-video="assets/home/flow-phone-loop.mp4"
+                        poster="assets/home/step-phone.png" preload="none" muted loop playsinline
+                        aria-label="Artwork viewed through a phone"
+                    ></video>
+                    <div class="mobile-only step-scene step-scene--phone">
+                        <video class="step-scene__phone" data-flow-video="assets/home/flow-phone-loop.mp4"
+                            poster="assets/home/step-phone.png" preload="none" muted loop playsinline
+                            aria-label="Artwork viewed through a phone"
+                        ></video>
+                    </div>
+                </div>
+                <footer>
+                    <img src="assets/home/brush-line.svg" alt="" /><span
+                        >Step three</span
+                    >
+                </footer>
+            </article>
+        </div>
+    </section>
+
+    <hgart-section-divider
+        class="desktop-only"
+        variant="diagonal"
+    ></hgart-section-divider>
+
+    <div class="mobile-only mobile-diagonal" aria-hidden="true">
+        <span></span>
+        <picture>
+            <source
+                media="(min-width: 1024px) and (max-width: 1919px)"
+                srcset="assets/home/desktop-divider-dots.svg"
+            />
+            <source
+                media="(min-width: 721px)"
+                srcset="assets/home/tablet-divider-dots.svg"
+            />
+            <img src="assets/home/mobile-divider-dots.svg" alt="" />
+        </picture>
+    </div>
+
+    <section class="statement">
+        <h2>Not just characters.</h2>
+        <p class="statement__subtitle">A living experience.</p>
+        <img src="assets/home/flourish.svg" alt="" />
+        <p>This artwork transforms the atmosphere around it.</p>
+    </section>
+
+    <hgart-section-divider
+        class="statement-divider"
+        variant="gradient"
+    ></hgart-section-divider>
+
+    <section
+        class="section section--evolution"
+        hgartEvolutionScroll
+        aria-labelledby="evolution-title"
+    >
+        <div class="evolution-runway">
+            <div class="evolution-stage">
+                <header class="section-heading section-heading--compact">
+                    <p>The evolution</p>
+                    <h2 id="evolution-title">From static to alive.</h2>
+                </header>
+
+                <div class="comparison-grid">
+                    <div
+                        class="comparison-row"
+                        *ngFor="let row of comparisonRows; let rowIndex = index"
+                    >
+                        <div class="comparison-row__cards">
+                            <article class="comparison-card comparison-card--static">
+                                <span class="eyebrow">Casual art</span>
+                                <img
+                                    class="desktop1600-only comparison-card__static-brush"
+                                    src="assets/home/desktop-static-brush.svg"
+                                    alt=""
+                                />
+                                <h3>{{ row.staticTitle }}</h3>
+                                <picture class="comparison-card__static-image">
+                                    <source
+                                        media="(min-width: 1024px) and (max-width: 1919px)"
+                                        [srcset]="
+                                            'assets/home/desktop-comparison-static-' +
+                                            (rowIndex + 1) +
+                                            '.png'
+                                        "
+                                    />
+                                    <img
+                                        [src]="row.staticImage"
+                                        [alt]="row.staticTitle + ' landscape artwork'"
+                                    />
+                                </picture>
+                            </article>
+                            <article class="comparison-card comparison-card--alive">
+                                <div class="comparison-card__label">
+                                    <span class="eyebrow">HG art</span>
+                                    <img
+                                        class="desktop1600-only comparison-card__desktop-brush"
+                                        [src]="
+                                            rowIndex === 0
+                                                ? 'assets/home/desktop-alive-brush-first.svg'
+                                                : 'assets/home/desktop-alive-brush.svg'
+                                        "
+                                        alt=""
+                                    />
+                                    <img
+                                        class="mobile-only comparison-card__brush"
+                                        [src]="
+                                            rowIndex === 0
+                                                ? 'assets/home/mobile-card-brush-first.svg'
+                                                : 'assets/home/mobile-card-brush.svg'
+                                        "
+                                        alt=""
+                                    />
+                                    <img
+                                        class="tablet-only comparison-card__brush"
+                                        [src]="
+                                            rowIndex === 0
+                                                ? 'assets/home/tablet-card-brush-first.svg'
+                                                : 'assets/home/tablet-card-brush.svg'
+                                        "
+                                        alt=""
+                                    />
+                                </div>
+                                <h3>{{ row.aliveTitle }}</h3>
+                                <p
+                                    class="mobile-only comparison-card__subtitle"
+                                    *ngIf="row.mobileSubtitle"
+                                >
+                                    {{ row.mobileSubtitle }}
+                                </p>
+                                <img
+                                    *ngIf="row.aliveImage; else ownership"
+                                    [src]="row.aliveImage"
+                                    [alt]="row.aliveTitle + ' artwork'"
+                                />
+                                <video
+                                    *ngIf="row.aliveVideo"
+                                    class="comparison-card__video"
+                                    [attr.data-src]="row.aliveVideo"
+                                    muted
+                                    playsinline
+                                    loop
+                                    preload="none"
+                                    aria-hidden="true"
+                                ></video>
+                                <ng-template #ownership>
+                                    <div class="comparison-card__ownership">
+                                        <p class="desktop-only">
+                                            Exclusively owned<br />One authentic
+                                            passport<br />Backed by a verified NFT<br />NFC
+                                            activation.
+                                        </p>
+                                        <p class="mobile-only">
+                                            Exclusively owned / One authentic passport /
+                                            Backed by a verified NFT / NFC activation.
+                                        </p>
+                                        <img src="assets/home/flourish.svg" alt="" />
+                                        <p class="desktop-only">
+                                            Each piece includes:<br />A dedicated
+                                            artwork profile<br />A private collector
+                                            cabinet<br />Secure registration and
+                                            provenance tracking.
+                                        </p>
+                                        <p class="mobile-only">
+                                            Each piece includes: / A dedicated artwork
+                                            profile / A private collector cabinet /
+                                            Secure registration and provenance tracking.
+                                        </p>
+                                    </div>
+                                </ng-template>
+                            </article>
+                        </div>
+                        <div class="comparison-row__dots" aria-hidden="true">
+                            <span
+                                *ngFor="let dot of comparisonRows; let dotIndex = index"
+                                [class.is-active]="dotIndex === rowIndex"
+                            ></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hgart-section-divider
+        class="desktop-only"
+        variant="overlap"
+    ></hgart-section-divider>
+
+    <section class="statement statement--wide desktop-only">
+        <h2>Every world has a space</h2>
+        <p class="statement__subtitle">Where memories are made</p>
+        <img src="assets/home/flourish.svg" alt="" />
+        <p>Five ways to transform your environment.</p>
+    </section>
+
+    <hgart-section-divider
+        class="desktop-only"
+        variant="wave"
+    ></hgart-section-divider>
+
+    <section
+        class="section section--experience desktop-only"
+        aria-label="Everyday home moments"
+    >
+        <div
+            class="experience-card experience-card--interactive"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Art in everyday spaces"
+            (keydown.arrowleft)="shiftMoment(-1); $event.preventDefault()"
+            (keydown.arrowright)="shiftMoment(1); $event.preventDefault()"
+        >
+            <div class="experience-card__image"
+                (pointerdown)="startMomentSwipe($event)"
+                (pointermove)="moveMomentSwipe($event)"
+                (pointerup)="endMomentSwipe($event)"
+                (pointercancel)="endMomentSwipe($event, true)"
+                (lostpointercapture)="endMomentSwipe($event, true)">
+                <div class="experience-card__track" [class.is-dragging]="momentDragging"
+                    [style.transform]="'translateX(calc(' + (-activeMomentIndex * 100) + '% + ' + momentDragOffset + 'px))'">
+                    <img *ngFor="let moment of moments; let index = index"
+                        [src]="moment.image" [alt]="moment.title" draggable="false"
+                        [attr.aria-hidden]="index !== activeMomentIndex" />
+                </div>
+            </div>
+            <div
+                class="experience-card__copy"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                <div class="experience-card__body">
+                <div class="experience-card__moments">
+                    <div *ngFor="let moment of moments; let index = index" class="experience-card__moment"
+                        [class.is-active]="index === activeMomentIndex"
+                        [attr.aria-hidden]="index !== activeMomentIndex">
+                        <span class="eyebrow">Space 0{{ index + 1 }}</span>
+                        <h2>{{ moment.title }}</h2>
+                        <h3>{{ moment.subtitle }}</h3>
+                        <p>{{ moment.description }}</p>
+                    </div>
+                </div>
+                <div class="progress-dots" aria-label="Choose a space">
+                    <button
+                        *ngFor="let moment of moments; let index = index"
+                        type="button"
+                        [class.is-active]="index === activeMomentIndex"
+                        [attr.aria-label]="'Show ' + moment.title"
+                        [attr.aria-pressed]="index === activeMomentIndex"
+                        (click)="selectMoment(index)"
+                    ></button>
+                </div>
+                <span class="eyebrow"
+                    >{{ activeMomentIndex + 1 }} / {{ moments.length }}</span
+                >
+                </div>
+            </div>
+            <button
+                class="experience-card__previous"
+                type="button"
+                aria-label="Previous space"
+                [disabled]="activeMomentIndex === 0"
+                (click)="shiftMoment(-1)"
+            >
+                <img [src]="activeMomentIndex === 0 ? 'assets/home/carousel-previous-disabled.svg' : 'assets/home/carousel-previous.svg'" alt="" />
+            </button>
+            <button
+                class="experience-card__next"
+                type="button"
+                aria-label="Next space"
+                [disabled]="activeMomentIndex === moments.length - 1"
+                (click)="shiftMoment(1)"
+            >
+                <img [src]="activeMomentIndex === moments.length - 1 ? 'assets/home/carousel-next-disabled.svg' : 'assets/home/carousel-next.svg'" alt="" />
+            </button>
+        </div>
+
+    </section>
+
+    <section
+        class="section section--ar desktop-only"
+        aria-labelledby="ar-title"
+    >
+        <header class="section-heading">
+            <h2 id="ar-title">Enter the artwork</h2>
+            <p>Experience the world respond to you</p>
+            <span class="ar-badge">AR ready</span>
+            <small
+                >See how AR recognition works with proper framing. This artwork
+                shows proper framing with mat borders, making it perfect for AR
+                recognition. The black space around the artwork allows our
+                system to detect the full piece.</small
+            >
+        </header>
+
+        <div class="ar-flow">
+            <div class="ar-flow__column">
+                <article>
+                    <b>I</b>
+                    <h3>Download HQ Art</h3>
+                    <p>Download the application to begin the experience.</p>
+                </article>
+                <article>
+                    <b>III</b>
+                    <h3>Submit Access</h3>
+                    <p>
+                        Give camera access so the system can detect the artwork.
                     </p>
-                </div>
-
-                <!-- Products Grid -->
-                <div class="flex flex-wrap justify-center gap-y-10 gap-x-6" *ngIf="item.products.length > 0">
-                    <hgart-product-card 
-                        *ngFor="let product of item.products" 
-                        [product]="product"
-                        
-                        >
-                    </hgart-product-card>
-                </div>
-                
-                <!-- Debug: Show if no products -->
-                <div *ngIf="item.products.length === 0" class="text-center text-gray-500">
-                    No products in this collection yet
-                </div>
-            </section>
-        </ng-container>
-    </ng-container>
-
-    <!-- Loading State -->
-    <ng-template #loading>
-        <section class="mb-16" *ngFor="let _ of [1, 2]">
-            <!-- Title Skeleton -->
-            <div class="text-center mb-8 animate-pulse">
-                <div class="h-10 bg-gray-200 rounded w-64 mx-auto mb-2"></div>
-                <div class="h-4 bg-gray-200 rounded w-96 mx-auto"></div>
+                </article>
             </div>
-            
-            <!-- Products Grid Skeleton -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
-                <hgart-product-card 
-                    *ngFor="let _ of [1, 2, 3, 4]" 
-                    [product]="null">
-                </hgart-product-card>
+            <div class="ar-flow__art">
+                <img
+                    src="assets/home/ar-priestess.png"
+                    alt="AR-ready artwork"
+                />
+                <span class="ar-focus ar-focus--tl" aria-hidden="true"></span>
+                <span class="ar-focus ar-focus--tr" aria-hidden="true"></span>
+                <span class="ar-focus ar-focus--bl" aria-hidden="true"></span>
+                <span class="ar-focus ar-focus--br" aria-hidden="true"></span>
+                <span class="ar-flow__scan" aria-hidden="true"></span>
+                <span class="desktop1600-only ar-flow__corner ar-flow__corner--top-right" aria-hidden="true"></span>
+                <span class="desktop1600-only ar-flow__corner ar-flow__corner--bottom-left" aria-hidden="true"></span>
             </div>
-        </section>
-    </ng-template>
-</div>
+            <div class="ar-flow__column">
+                <article>
+                    <b>II</b>
+                    <h3>Direct on the artwork</h3>
+                    <p>
+                        Point the device at the full artwork to recognise the
+                        piece.
+                    </p>
+                </article>
+                <article>
+                    <b>IV</b>
+                    <h3>Enjoy the AR</h3>
+                    <p>Watch the artwork extend beyond its physical frame.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <hgart-section-divider
+        class="desktop-only tablet-divider"
+        variant="texture"
+    ></hgart-section-divider>
+
+    <section class="faq" aria-labelledby="faq-title">
+        <header class="section-heading">
+            <h2 id="faq-title">Frequently asked</h2>
+            <img src="assets/home/flourish.svg" alt="" />
+            <small>Everything you need to know before your artwork comes home.</small>
+        </header>
+
+        <div class="faq-grid">
+            <article class="faq-card" *ngFor="let faq of faqs">
+                <span>{{ faq.numeral }}</span>
+                <h3>{{ faq.question }}</h3>
+                <p>{{ faq.answer }}</p>
+            </article>
+        </div>
+    </section>
+
+    <hgart-section-divider
+        class="desktop-only"
+        variant="sash"
+    ></hgart-section-divider>
+
+    <div class="mobile-only mobile-sash" aria-hidden="true">
+        <picture
+            ><source
+                media="(min-width: 721px)"
+                srcset="assets/home/divider-sash.svg" />
+            <img src="assets/home/mobile-sash-left.svg" alt=""
+        /></picture>
+        <span>HG ART</span>
+        <picture
+            ><source
+                media="(min-width: 721px)"
+                srcset="assets/home/divider-sash.svg" />
+            <img src="assets/home/mobile-sash-right.svg" alt=""
+        /></picture>
+    </div>
+
+    <section class="closing-cta">
+        <div>
+            <h2>The worlds are only the beginning.</h2>
+            <img src="assets/home/flourish.svg" alt="" />
+            <p>Explore Helena’s art universe<br />between skins.</p>
+        </div>
+        <a
+            class="solid-button"
+            [routerLink]="['/category', 'moon-women']"
+            >Enter the main collection</a
+        >
+    </section>
+</main>
