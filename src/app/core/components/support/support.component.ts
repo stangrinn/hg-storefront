@@ -24,12 +24,12 @@ export class SupportComponent {
         {
             question: 'How does the artwork come alive?',
             answer: [
-                'Download the free HG Art app, open it and point your phone camera at the artwork. In a second the painting starts to move and tell its story, with sound. After the first scan, a shortcut stays on your phone so you can bring it to life again in one tap.',
+                'Download the free HG Art app, open it and point your phone camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
             ],
         },
         {
             question: 'Do I need an app?',
-            answer: ['Yes — the free HG Art app for iPhone (iOS 14 or later). The Android version is coming soon.'],
+            answer: ['Yes — the free HG Art app for iPhone (iOS 18.2 or later). The Android version is coming soon.'],
         },
         {
             question: 'Will the app work with a copy or a photo?',

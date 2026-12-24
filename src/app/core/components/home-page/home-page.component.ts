@@ -147,7 +147,7 @@ export class HomePageComponent implements OnInit {
         {
             numeral: 'II',
             question: 'How does the artwork come alive?',
-            answer: 'Download the free HG Art app for iPhone (iOS 14 or later) and point your camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
+            answer: 'Download the free HG Art app for iPhone (iOS 18.2 or later) and point your camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
         },
         {
             numeral: 'III',
@@ -167,7 +167,7 @@ export class HomePageComponent implements OnInit {
         {
             numeral: 'VI',
             question: 'Do I need an app?',
-            answer: 'Yes — the free HG Art app for iPhone (iOS 14 or later). The Android version is coming soon.',
+            answer: 'Yes — the free HG Art app for iPhone (iOS 18.2 or later). The Android version is coming soon.',
         },
     ];
 
