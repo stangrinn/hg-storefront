@@ -510,6 +510,7 @@ hgart-layout-footer footer .footer-grid>div+div+div {
 }
 
 .site-footer__email {
+    width: fit-content;
     font-family: var(--hg-font-body);
     font-size: 16px;
     font-weight: 300;
