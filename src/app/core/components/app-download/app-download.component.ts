@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
     selector: 'hgart-app-download',
     templateUrl: './app-download.component.html',
-    styleUrls: ['../page-state/page-state.component.scss'],
+    styleUrls: ['../page-state/page-state.component.scss', './app-download.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppDownloadComponent {}
