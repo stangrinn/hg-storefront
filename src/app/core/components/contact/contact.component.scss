@@ -146,11 +146,27 @@
     width: 100%;
     max-width: 1920px;
     margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 800fr) minmax(0, 780fr);
+    align-items: start;
+    gap: clamp(40px, 5.2vw, 100px);
+    padding: 20px 120px 120px;
+}
+
+.contact__main,
+.contact__aside {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    min-width: 0;
+}
+
+.contact__main {
     gap: 40px;
-    padding: 20px 120px 120px;
+}
+
+.contact__aside {
+    gap: 48px;
 }
 
 .contact__form {
@@ -238,8 +254,8 @@
 .contact__note {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-width: 800px;
+    gap: 24px;
+    max-width: 680px;
 
     > p:last-child {
         font: 300 16px/26px Montserrat, sans-serif;
@@ -264,6 +280,13 @@
 
     .contact__content {
         padding: 20px 52px 80px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .contact__content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
     }
 }
 

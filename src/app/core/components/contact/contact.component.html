@@ -16,54 +16,59 @@
     </header>
 
     <div class="contact__content">
-        <form class="contact__form" [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="isSubmitting" novalidate>
-            <fieldset class="contact__fields" [disabled]="isSubmitting">
-                <legend class="sr-only">Your contact details and message</legend>
-                <div hidden aria-hidden="true" inert>
-                    <label for="contact-website">Website</label>
-                    <input id="contact-website" type="text" formControlName="website" tabindex="-1" autocomplete="off">
-                </div>
-                <div class="contact__field">
-                    <label for="contact-name">Your name</label>
-                    <input id="contact-name" type="text" formControlName="name" placeholder="Enter your name..." autocomplete="name" required maxlength="120"
-                        [attr.aria-invalid]="!!fieldError('name')" [attr.aria-describedby]="fieldError('name') ? 'contact-name-error' : null">
-                    <p *ngIf="fieldError('name') as error" class="contact__error" id="contact-name-error" role="alert">{{ error }}</p>
-                </div>
+        <div class="contact__main">
+            <form class="contact__form" [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="isSubmitting" novalidate>
+                <fieldset class="contact__fields" [disabled]="isSubmitting">
+                    <legend class="sr-only">Your contact details and message</legend>
+                    <div hidden aria-hidden="true" inert>
+                        <label for="contact-website">Website</label>
+                        <input id="contact-website" type="text" formControlName="website" tabindex="-1" autocomplete="off">
+                    </div>
+                    <div class="contact__field">
+                        <label for="contact-name">Your name</label>
+                        <input id="contact-name" type="text" formControlName="name" placeholder="Enter your name..." autocomplete="name" required maxlength="120"
+                            [attr.aria-invalid]="!!fieldError('name')" [attr.aria-describedby]="fieldError('name') ? 'contact-name-error' : null">
+                        <p *ngIf="fieldError('name') as error" class="contact__error" id="contact-name-error" role="alert">{{ error }}</p>
+                    </div>
 
-                <div class="contact__field">
-                    <label for="contact-email">Email</label>
-                    <input id="contact-email" type="email" formControlName="email" placeholder="Enter your email..." autocomplete="email" required maxlength="254"
-                        [attr.aria-invalid]="!!fieldError('email')" [attr.aria-describedby]="fieldError('email') ? 'contact-email-error' : null">
-                    <p *ngIf="fieldError('email') as error" class="contact__error" id="contact-email-error" role="alert">{{ error }}</p>
-                </div>
+                    <div class="contact__field">
+                        <label for="contact-email">Email</label>
+                        <input id="contact-email" type="email" formControlName="email" placeholder="Enter your email..." autocomplete="email" required maxlength="254"
+                            [attr.aria-invalid]="!!fieldError('email')" [attr.aria-describedby]="fieldError('email') ? 'contact-email-error' : null">
+                        <p *ngIf="fieldError('email') as error" class="contact__error" id="contact-email-error" role="alert">{{ error }}</p>
+                    </div>
 
-                <div class="contact__field">
-                    <label for="contact-message">Message</label>
-                    <textarea id="contact-message" formControlName="message" placeholder="Describe your inquiry in detail..." required maxlength="5000"
-                        [attr.aria-invalid]="!!fieldError('message')" [attr.aria-describedby]="fieldError('message') ? 'contact-message-error' : null"></textarea>
-                    <p *ngIf="fieldError('message') as error" class="contact__error" id="contact-message-error" role="alert">{{ error }}</p>
-                </div>
-            </fieldset>
+                    <div class="contact__field">
+                        <label for="contact-message">Message</label>
+                        <textarea id="contact-message" formControlName="message" placeholder="Describe your inquiry in detail..." required maxlength="5000"
+                            [attr.aria-invalid]="!!fieldError('message')" [attr.aria-describedby]="fieldError('message') ? 'contact-message-error' : null"></textarea>
+                        <p *ngIf="fieldError('message') as error" class="contact__error" id="contact-message-error" role="alert">{{ error }}</p>
+                    </div>
+                </fieldset>
 
-            <div #captcha aria-label="Anti-bot verification"></div>
-            <p *ngIf="captchaError" class="contact__error" role="alert">{{ captchaError }}</p>
-            <button class="contact__submit" type="submit" [disabled]="isSubmitting || !captchaToken">{{ isSubmitting ? 'Sending…' : 'SEND' }}</button>
-            <p *ngIf="feedback" class="contact__feedback" [class.contact__error]="hasError"
-                [attr.role]="hasError ? 'alert' : 'status'">{{ feedback }}</p>
-        </form>
+                <div #captcha aria-label="Anti-bot verification"></div>
+                <p *ngIf="captchaError" class="contact__error" role="alert">{{ captchaError }}</p>
+                <button class="contact__submit" type="submit" [disabled]="isSubmitting || !captchaToken">{{ isSubmitting ? 'Sending…' : 'SEND' }}</button>
+                <p *ngIf="feedback" class="contact__feedback" [class.contact__error]="hasError"
+                    [attr.role]="hasError ? 'alert' : 'status'">{{ feedback }}</p>
+            </form>
 
-        <div class="contact__links">
-            <a href="mailto:hello@helenagrinshpun.art">hello@helenagrinshpun.art</a>
-            <span aria-hidden="true">·</span>
-            <a href="https://www.instagram.com/helena_grinshpun/" target="_blank" rel="noopener noreferrer">Instagram @helena_grinshpun</a>
+            <div class="contact__links">
+                <a href="mailto:hello@helenagrinshpun.art">hello@helenagrinshpun.art</a>
+                <span aria-hidden="true">·</span>
+                <a href="https://www.instagram.com/helena_grinshpun/" target="_blank" rel="noopener noreferrer">Instagram @helena_grinshpun</a>
+            </div>
         </div>
 
-        <section class="contact__note">
-            <p class="contact__eyebrow">A NOTE FROM HELENA</p>
-            <p>The first editions are being prepared now. If a piece speaks to you, tell me which one and where it will live — I'll come back with the price and timing. It's not a commitment, just the start of a conversation.</p>
-        </section>
+        <div class="contact__aside">
+            <section class="contact__note">
+                <p class="contact__eyebrow">A NOTE FROM HELENA</p>
+                <img class="contact__brush contact__brush--title" src="assets/home/brush-line.svg" alt="">
+                <p>The first editions are being prepared now. If a piece speaks to you, tell me which one and where it will live — I'll come back with the price and timing. It's not a commitment, just the start of a conversation.</p>
+            </section>
 
-        <a class="contact__faq-link" routerLink="/support">More answers in the FAQ →</a>
+            <a class="contact__faq-link" routerLink="/support">More answers in the FAQ →</a>
+        </div>
     </div>
 </div>
 
