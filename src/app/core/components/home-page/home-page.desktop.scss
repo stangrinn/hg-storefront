@@ -77,12 +77,8 @@
         .hero__title-group h1 {
             flex: none;
             width: 487px;
-            // font-size: 48px;
-            line-height: normal;
-            letter-spacing: -1.92px;
-        }
-        .hero__title-group br {
-            display: none;
+            line-height: 1.12;
+            letter-spacing: -.04em;
         }
         .hero__meta {
             flex: 1;
@@ -688,6 +684,55 @@
             bottom: -17.37px;
             border-left-width: 2px;
             border-bottom-width: 2px;
+        }
+    }
+}
+
+// Hero caption (Figma 383:16945): title on the left, description centred on the page, button on the right.
+// Narrower desktops have no room for three columns and keep the title + button row above.
+@media (min-width: 1440px) {
+    :host {
+        .hero__caption {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 329px minmax(0, 1fr);
+            gap: 24px;
+            padding-inline: clamp(60px, 5.2vw, 100px);
+        }
+        .hero__title-group {
+            gap: 41px;
+        }
+        .hero__title-group h1 {
+            width: auto;
+        }
+        .hero__meta {
+            display: contents;
+        }
+        .hero__meta > div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-align: center;
+        }
+        .hero__meta .eyebrow {
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+        .hero__meta p {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 26px;
+        }
+        .outline-button {
+            justify-self: end;
+            width: auto;
+            min-height: 72px;
+            padding: 0 40px;
+            border-width: 1.5px;
+            font-size: 14px;
+            letter-spacing: 4px;
+            white-space: nowrap;
         }
     }
 }
