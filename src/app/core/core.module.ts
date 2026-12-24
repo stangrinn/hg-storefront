@@ -12,6 +12,7 @@ import { SharedModule } from '../shared/shared.module';
 import { APOLLO_CLIENT_PROVIDER } from './apollo-client-provider';
 import { AboutMeComponent } from './components/about-me/about-me.component';
 import { AccountLinkComponent } from './components/account-link/account-link.component';
+import { AppDownloadComponent } from './components/app-download/app-download.component';
 import { AssetGalleryComponent } from './components/asset-gallery/asset-gallery.component';
 import { GalleryViewerComponent } from './components/gallery-viewer/gallery-viewer.component';
 import { VideoEndCardComponent } from './components/video-end-card/video-end-card.component';
@@ -46,6 +47,7 @@ import { DefaultInterceptor } from './providers/data/interceptor';
 const CORE_COMPONENTS = [
     ProductListComponent,
     PageStateComponent,
+    AppDownloadComponent,
     ProductDetailComponent,
     AboutMeComponent,
     SupportComponent,

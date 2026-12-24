@@ -141,13 +141,13 @@ export class HomePageComponent implements OnInit {
     readonly faqs: HomeFaq[] = [
         {
             numeral: 'I',
-            question: 'How do I buy an artwork?',
-            answer: 'Tap Register your interest on the artwork you love and choose the size. Helena will reply personally within 48 hours with the price, availability and delivery time. No payment is taken on the site.',
+            question: 'Can I buy an artwork?',
+            answer: 'Not at the moment. We are first learning which works people connect with, so we do not quote prices, accept orders or take payment. Tap Register your interest on an artwork you love to tell Helena about it.',
         },
         {
             numeral: 'II',
             question: 'How does the artwork come alive?',
-            answer: 'Download the free HG Art app for iPhone (iOS 14 or later) and point your camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
+            answer: 'Download the free HG Art app for iPhone (iOS 18.2 or later) and point your camera at the artwork. In a second the painting starts to move and tell its story, with sound.',
         },
         {
             numeral: 'III',
@@ -157,7 +157,7 @@ export class HomePageComponent implements OnInit {
         {
             numeral: 'IV',
             question: 'Does it come framed?',
-            answer: 'Every artwork arrives ready to hang: canvases are stretched on a wooden frame, paper works are framed. This keeps the surface perfectly flat, so the artwork comes alive correctly in the app.',
+            answer: 'Every artwork is made ready to hang: canvases are stretched on a wooden frame, paper works are framed. This keeps the surface perfectly flat, so the artwork comes alive correctly in the app.',
         },
         {
             numeral: 'V',
@@ -166,8 +166,8 @@ export class HomePageComponent implements OnInit {
         },
         {
             numeral: 'VI',
-            question: 'Do you ship internationally?',
-            answer: 'Yes, from Cyprus to most countries, except those under EU sanctions. Every piece arrives ready to hang.',
+            question: 'Do I need an app?',
+            answer: 'Yes — the free HG Art app for iPhone (iOS 18.2 or later). The Android version is coming soon.',
         },
     ];
 

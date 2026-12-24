@@ -3,10 +3,10 @@
         <p class="end-card__eyebrow">Teaser · {{ teaserTime }} / {{ teaserTime }}</p>
         <p class="end-card__title">The full story<br>lives in the app</p>
         <div class="end-card__qr">
-            <img src="assets/icons/design-system/teaser-qr-placeholder.svg" alt="App download QR code placeholder">
+            <img src="assets/icons/app-qr.svg" alt="QR code to get the HG ARt app">
         </div>
         <p class="end-card__description">Scan with your iPhone camera, open HG Art<br>and point it at the artwork.</p>
-        <span class="end-card__download" role="link" aria-disabled="true">or download HG Art from the App Store ↗</span>
+        <a class="end-card__download" href="/app" target="_blank">or download HG Art from the App Store ↗</a>
         <button type="button" class="end-card__replay" (click)="replay.emit()">
             <img src="assets/icons/design-system/teaser-replay.svg" alt="">
             Replay teaser

@@ -31,7 +31,7 @@ import { InterestResultComponent } from '../interest-result/interest-result.comp
 type Variant = NonNullable<GetProductDetailQuery['product']>['variants'][number];
 type Collection = NonNullable<GetProductDetailQuery['product']>['collections'][number];
 
-/** A single row of the "Specifications" block (dimensions, medium, year, shipping). */
+/** A single row of the "Specifications" block (dimensions, medium, year). */
 interface SpecRow {
     label: string;
     value: string;
@@ -458,7 +458,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         })[0];
     }
 
-    /** Rows for the "Specifications" block (dimensions, medium, year, shipping); empty values are omitted. */
+    /** Rows for the "Specifications" block (dimensions, medium, year); empty values are omitted. */
     get specRows(): SpecRow[] {
         const cf = this.product?.customFields;
         if (!cf) {
@@ -470,7 +470,6 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
                 { label: 'Dimensions', value: cf.dimensions },
                 { label: 'Technique', value: cf.medium },
                 { label: 'Year', value: cf.year },
-                { label: 'Shipping', value: cf.shipping },
             ] as { label: string; value: string | null | undefined }[]
         ).filter((row): row is SpecRow => !!row.value);
     }
