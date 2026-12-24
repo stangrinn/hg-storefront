@@ -33,7 +33,9 @@ export class SupportComponent {
         },
         {
             question: 'Will the app work with a copy or a photo?',
-            answer: ['No. Every HG Art edition carries its own NFC tag, so the app recognises your original piece. Photos or copies found online will not unlock its story.'],
+            answer: [
+                'Yes. The app recognises the image through your camera, so it works with the original, a print or a picture on a screen, as long as the artwork is one of those supported by the app. It works best when the whole image is flat, well lit and free of glare.',
+            ],
         },
         {
             question: 'What is it printed on?',
